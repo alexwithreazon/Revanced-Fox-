@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#4d587a">
 <meta name="referrer" content="no-referrer">
 <title>Revanced Fox</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=fraunces:400,500,600,700,800,900|inter:300,400,500,600,700,800,900|space-grotesk:300,400,500,600,700|jetbrains-mono:300,400,500,600,700,800|orbitron:400,500,600,700,800,900|playfair-display:400,500,600,700,800,900&display=swap" rel="stylesheet">
 <style>
 :root{
   --serif:"Fraunces","New York",ui-serif,"Iowan Old Style",Georgia,serif;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --clock:var(--serif);
+  --cs:1;--fls:-.025em;--usz:1;--uw:700;--cw:1;--uls:0em;
   --bar:76px;
   --ease:cubic-bezier(.2,.85,.25,1.04);
 }
@@ -21,7 +22,6 @@ html,body{height:100%;overflow:hidden;background:#0b0d14;color:#fff;font-family:
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 
-/* ---------- Hintergrund-Ebenen ---------- */
 #wall{position:fixed;inset:0;background-size:cover;background-position:center;
   transform:translate3d(0,var(--py,0px),0) scale(var(--sc,1.06));transition:filter .4s,transform .25s linear;will-change:transform}
 #wall.blurred{--sc:1.12}
@@ -45,7 +45,6 @@ button{background:none;border:0;cursor:pointer}
 body.compact #veil{opacity:.45}
 body.showres #veil{opacity:1}
 
-/* ---------- Liquid Glass ---------- */
 .glass{
   position:relative;
   background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07));
@@ -62,13 +61,13 @@ body.showres #veil{opacity:1}
 }
 .glass.dark{background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04)),rgba(28,32,50,.38)}
 
-/* ---------- Kopfzeile ---------- */
 header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
   padding:calc(20px + env(safe-area-inset-top)) 22px 0;z-index:7;pointer-events:none}
 header>*{pointer-events:auto}
-#greet{font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:.005em;text-shadow:0 1px 14px rgba(0,0,0,.25);opacity:.95;transition:opacity .3s,visibility .3s}
+#greet{font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:.005em;text-shadow:0 1px 14px rgba(0,0,0,.25);opacity:.95;transition:opacity .4s,visibility .3s,scale .5s var(--ease),filter .5s}
+#greet.off{opacity:0}
 body.compact #greet{opacity:0!important;visibility:hidden;pointer-events:none}
-#gear{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .25s}
+#gear{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .3s var(--ease),scale .5s var(--ease),opacity .5s,filter .5s;position:relative;z-index:11}
 #gear:hover{transform:scale(1.07) rotate(8deg)}
 #gear svg{width:21px;height:21px}
 #barBg{position:fixed;top:0;left:0;right:0;height:var(--bar);z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;
@@ -77,17 +76,24 @@ body.compact #greet{opacity:0!important;visibility:hidden;pointer-events:none}
   border-bottom:1px solid rgba(255,255,255,.2);box-shadow:inset 0 -1px 0 rgba(255,255,255,.08),0 8px 30px rgba(0,0,0,.14)}
 body.compact.scrolled #barBg{opacity:1}
 
-/* ---------- Uhr + Suche ---------- */
 main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:0 16px 7vh;text-align:center;z-index:6}
-#clock{text-align:center}
+#clock{text-align:center;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:scale .4s var(--ease)}
+body.compact #clock{cursor:pointer}
 #date{font-size:clamp(19px,3.1vw,34px);font-weight:600;color:rgba(255,255,255,.86);text-shadow:0 1px 18px rgba(0,0,0,.18);transition:opacity .15s}
-#time{font-family:var(--serif);font-weight:700;font-variation-settings:"opsz" 144;
-  font-size:clamp(96px,23vw,270px);line-height:.92;letter-spacing:-.025em;
+#time{font-family:var(--clock);font-weight:var(--uw,700);font-variation-settings:"opsz" 144;
+  font-size:calc(clamp(96px,23vw,270px) * var(--cs) * var(--usz,1));line-height:.92;letter-spacing:calc(var(--fls,-.025em) + var(--uls,0em));
   text-shadow:0 4px 50px rgba(0,0,0,.16);margin-top:.02em;white-space:nowrap;will-change:transform}
-#time .sec{font-size:.28em;letter-spacing:0;opacity:.6;margin-left:.12em}
+#tin{display:inline-block;transform:scaleX(var(--cw,1));transform-origin:50% 50%;transition:transform .35s var(--ease);font-variant-numeric:tabular-nums}
+.dg,.col{display:inline-block}
+.dg.sd{font-size:.28em;letter-spacing:0;opacity:.6}
+.dg.sd.first{margin-left:.12em}
+.col{animation:colon 2.4s ease-in-out infinite}
+.dg.pop{animation:pop .55s var(--ease) backwards}
+@keyframes pop{from{translate:0 -.16em;opacity:0;filter:blur(8px)}}
+@keyframes colon{50%{opacity:.4}}
 
-#sbox{position:relative;width:min(580px,90vw);margin-top:clamp(28px,6vh,60px);transition:width .3s;will-change:transform}
+#sbox{position:relative;width:min(580px,90vw);margin-top:clamp(28px,6vh,60px);transition:width .3s,scale .5s var(--ease),opacity .5s,filter .5s;will-change:transform}
 #sbox:focus-within{width:min(640px,92vw)}
 .search{display:flex;align-items:center;gap:12px;width:100%;height:58px;border-radius:29px;padding:0 20px;transition:transform .3s,box-shadow .3s}
 #sbox:focus-within .search{transform:scale(1.02);
@@ -105,17 +111,15 @@ main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:cente
 body.touch .go{display:grid}
 body.touch .search kbd{display:none}
 
-/* Kompakter Zustand: Uhr oben links, Suche oben mittig */
 body.compact main{inset:0 0 auto 0;height:var(--bar);padding:0 120px;flex-direction:row;justify-content:center}
 body.compact #clock{position:absolute;left:22px;top:calc((var(--bar) - 34px)/2);text-align:left}
 body.compact #date{position:absolute;top:0;left:0;opacity:0;visibility:hidden;pointer-events:none}
 body.compact #time{font-size:28px;line-height:34px;margin-top:0;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.2)}
-body.compact #time .sec{display:none}
+body.compact #tin{transform:none}
 body.compact #sbox,body.compact #sbox:focus-within{margin-top:0;width:100%}
 body.compact #sbox{max-width:580px;transition:max-width .3s}
 body.compact #sbox:focus-within{max-width:640px}
 
-/* Vorschläge */
 #sugg{position:absolute;left:0;right:0;top:calc(100% + 10px);border-radius:26px;padding:8px;z-index:3;text-align:left;
   opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top center;transition:opacity .22s,transform .3s var(--ease),visibility .22s}
 #sugg.open{opacity:1;visibility:visible;transform:none}
@@ -123,32 +127,24 @@ body.compact #sbox:focus-within{max-width:640px}
 #sugg button svg{width:16px;height:16px;opacity:.6;flex:none}
 #sugg button.on,#sugg button:hover{background:rgba(255,255,255,.2)}
 
-/* ---------- Ergebnisse ---------- */
 #results{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;padding-top:calc(var(--bar) + 6px);z-index:4;
   opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;scrollbar-width:none}
 #results::-webkit-scrollbar{display:none}
 body.showres #results{opacity:1;visibility:visible}
 .wrap{width:min(720px,100%);margin:0 auto;padding:6px 16px calc(120px + env(safe-area-inset-bottom))}
-.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 6px 20px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 6px 14px}
 .fbmark{display:flex;align-items:center;gap:7px;font-family:var(--serif);font-weight:800;font-size:23px;letter-spacing:-.01em}
 .fbmark svg{width:21px;height:21px}
 .rmeta{font-size:13px;opacity:.65}
 
-/* Tabs */
-.tabs{display:flex;gap:6px;margin:0 6px 16px;padding:4px;border-radius:16px;background:rgba(255,255,255,.08);width:fit-content}
-.tabs button{padding:7px 16px;border-radius:12px;font-size:14px;font-weight:500;opacity:.75;transition:background .2s,opacity .2s,transform .2s;white-space:nowrap}
-.tabs button.on{background:rgba(255,255,255,.24);opacity:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-.tabs button:active{transform:scale(.96)}
-
-/* Slide-Animation für Tab-Wechsel */
-.results-inner{transition:transform .35s cubic-bezier(.2,.85,.25,1),opacity .3s;will-change:transform,opacity}
-.results-inner.out-left{transform:translateX(-40px);opacity:0}
-.results-inner.out-right{transform:translateX(40px);opacity:0}
-
-.spell{border-radius:20px;padding:14px 18px;margin-bottom:14px;font-size:15px;line-height:1.4}
-.spell b{font-weight:600}
-.spell a{color:#a8d8ff;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(168,216,255,.5);cursor:pointer}
-.spell a:hover{color:#fff}
+#tabs{display:flex;gap:4px;margin:4px 0 18px;padding:4px;width:max-content;max-width:100%;
+  overflow-x:auto;scrollbar-width:none;border-radius:16px;
+  background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{padding:8px 16px;border-radius:12px;font-size:14px;font-weight:500;
+  opacity:.72;white-space:nowrap;transition:.2s}
+#tabs button:hover{opacity:1;background:rgba(255,255,255,.1)}
+#tabs button.on{background:rgba(255,255,255,.25);opacity:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 
 .card{border-radius:26px;padding:18px 20px;margin-bottom:14px;opacity:0;transform:translateY(28px) scale(.97);
   transition:opacity .6s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .75s var(--ease) var(--d,0ms),background .25s,box-shadow .25s}
@@ -160,12 +156,27 @@ body.showres #results{opacity:1;visibility:visible}
 .res .t{display:block;font-size:19px;font-weight:600;line-height:1.3;color:#fff;text-decoration:none;margin-bottom:6px;overflow-wrap:anywhere}
 .res .t:hover{text-decoration:underline;text-underline-offset:3px}
 .res p{font-size:14.5px;line-height:1.55;opacity:.84}
+
+.res.imgres{display:flex;gap:14px;align-items:flex-start}
+.res.imgres .thumb{width:120px;height:80px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.06);flex:none}
+.res.imgres .rcontent{flex:1;min-width:0}
+@media(max-width:560px){.res.imgres .thumb{width:80px;height:60px}}
+
 .know{display:flex;gap:16px;align-items:flex-start}
 .know img{width:96px;height:96px;object-fit:cover;border-radius:18px;flex:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .know h3{font-family:var(--serif);font-weight:800;font-size:23px;letter-spacing:-.01em;margin-bottom:6px;line-height:1.15}
 .know p{font-size:14.5px;line-height:1.55;opacity:.88}
 .know a{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:#fff;opacity:.8;text-decoration:none}
 .know a:hover{opacity:1}
+
+.site-link{display:flex;align-items:center;gap:13px;padding:12px 18px;border-radius:20px;text-decoration:none;color:#fff}
+.site-link .s-ico{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none;overflow:hidden;font-size:14px;font-weight:700}
+.site-link .s-ico img{width:20px;height:20px;object-fit:contain;display:block}
+.site-link .s-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.site-link .s-name{font-size:15.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-link .s-url{font-size:12.5px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-link .s-arr{font-size:15px;opacity:.65;flex:none}
+
 .note h3{font-size:17px;font-weight:600;margin-bottom:8px}
 .note p{font-size:14.5px;line-height:1.55;opacity:.85;margin-bottom:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -186,9 +197,11 @@ body.showres #results{opacity:1;visibility:visible}
 #totop.show{opacity:1;transform:none;pointer-events:auto}
 #totop svg{width:20px;height:20px}
 
-/* ---------- Einstellungen ---------- */
-#panel{position:fixed;top:calc(76px + env(safe-area-inset-top));right:16px;width:min(370px,calc(100vw - 32px));
-  max-height:calc(100dvh - 96px - env(safe-area-inset-top));overflow:auto;border-radius:28px;padding:20px;z-index:10;
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+#panel{position:fixed;top:calc(var(--bar) + env(safe-area-inset-top));right:16px;width:min(370px,calc(100vw - 32px));
+  max-height:calc(100dvh - var(--bar) - 20px - env(safe-area-inset-top));overflow:auto;border-radius:28px;padding:20px;z-index:10;
   opacity:0;visibility:hidden;transform:translateY(-10px) scale(.96);transform-origin:top right;
   transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.2),visibility .25s}
 #panel.open{opacity:1;visibility:visible;transform:none}
@@ -217,29 +230,90 @@ body.showres #results{opacity:1;visibility:visible}
 .wsw:hover{transform:scale(1.06)}
 .wsw.on{border-color:#fff}
 .wsw span{position:absolute;left:0;right:0;bottom:4px;font-size:10px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+#fonts,#fonts2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fsw{border-radius:16px;border:2px solid transparent;padding:12px 4px 8px;background:rgba(255,255,255,.1);
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .2s,background .2s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.fsw:hover{transform:scale(1.05);background:rgba(255,255,255,.16)}
+.fsw.on{border-color:#fff;background:rgba(255,255,255,.22)}
+.fsw b{font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.fsw span{font-family:var(--sans);font-size:10px;font-weight:600;opacity:.7}
+
 .btn{width:100%;margin-top:10px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:14px;font-weight:500;transition:.2s}
 .btn:hover{background:rgba(255,255,255,.24)}
 .btn.warn{color:#ffb4ac}
-#inUrl{width:100%;margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 14px;outline:0;font-size:14px}
-#inUrl::placeholder{color:rgba(255,255,255,.55)}
+.about{font-size:14px;line-height:1.6;opacity:.88}
+a.btn{display:block;text-align:center;text-decoration:none}
+.btn.discord{background:linear-gradient(135deg,rgba(88,101,242,.7),rgba(88,101,242,.3));border-color:rgba(160,170,255,.5);font-weight:600}
+.btn.discord:hover{background:linear-gradient(135deg,rgba(88,101,242,.9),rgba(88,101,242,.45))}
+body.panel-open #gear{transform:rotate(90deg)}
+#info{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12.5px;line-height:1.4;padding:0 20px;z-index:6;pointer-events:none;opacity:.7;transition:opacity .4s;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+body.compact #info,body.showres #info{opacity:0}
+.fnote{margin-top:22px;font-size:12.5px;line-height:1.5;opacity:.6;text-align:center}
+#inUrl,#inInst{width:100%;margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:11px 14px;outline:0;font-size:14px}
+#inUrl::placeholder,#inInst::placeholder{color:rgba(255,255,255,.55)}
 .hint{font-size:12px;line-height:1.5;opacity:.6;margin-top:8px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);outline:0}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
 
+/* ===== Animationen ===== */
+@keyframes rise{from{translate:0 26px;opacity:0;filter:blur(10px)}}
+@keyframes dropIn{from{translate:0 -18px;opacity:0}}
+@keyframes popIn{from{scale:.86;translate:0 14px;opacity:0}}
+@keyframes itemIn{from{translate:0 12px;opacity:0}}
+@keyframes ring{0%,100%{opacity:.35}50%{opacity:.95}}
+@keyframes flame{0%,100%{rotate:-4deg;scale:1}50%{rotate:4deg;scale:1.12}}
+body.intro #greet{animation:dropIn .9s var(--ease) .1s backwards}
+body.intro #gear{animation:dropIn .9s var(--ease) .25s backwards}
+body.intro #date{animation:rise .9s var(--ease) .15s backwards}
+body.intro #tin{animation:rise 1.1s var(--ease) .3s backwards}
+body.intro #sbox .search{animation:popIn .9s var(--ease) .55s backwards}
+#panel.open>*{animation:itemIn .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*28ms + 120ms)}
+#tabs button{animation:itemIn .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+#sugg.open button{animation:itemIn .35s var(--ease) backwards;animation-delay:calc(var(--i,0)*35ms)}
+.fbmark svg{animation:flame 2.6s ease-in-out infinite}
+button:active,a.chip:active,a.btn:active{scale:.95}
+.card.res:active{scale:.985}
+input[type=range]:active::-webkit-slider-thumb{scale:1.25}
+select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 10px;color:#fff;font-size:14px;outline:0;max-width:170px}
+select option{color:#111}
+
+/* ===== Uhr-Editor (lange drücken) ===== */
+#clock.holding{scale:.94;transition:scale var(--hold,5s) cubic-bezier(.25,.1,.25,1)}
+#clock.holding #time{text-shadow:0 0 44px rgba(255,255,255,.6)}
+body.editing #greet,body.editing #gear,body.editing #sbox{scale:.88;opacity:.45;filter:grayscale(1) saturate(0);pointer-events:none}
+body.editing #greet.off{opacity:0}
+body.editing #clock{cursor:pointer}
+body.editing #clock::after{content:"";position:absolute;inset:-16px -22px;border:2px dashed rgba(255,255,255,.6);border-radius:30px;pointer-events:none;animation:ring 2.2s ease-in-out infinite}
+#ehint{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));translate:-50% 20px;max-width:min(92vw,520px);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:500;text-align:center;z-index:12;opacity:0;pointer-events:none;transition:opacity .45s,translate .5s var(--ease)}
+body.editing:not(.sheet) #ehint{opacity:1;translate:-50% 0}
+#cedit{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 24px));max-height:72dvh;overflow:auto;border-radius:30px;padding:18px 20px 20px;z-index:13;
+  translate:-50% 40px;opacity:0;visibility:hidden;transition:opacity .3s,translate .45s var(--ease),visibility .3s}
+body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
+#cedit .ph{align-items:center}
+#cedit .t{font-size:17px;font-weight:700}
+.sl{display:grid;grid-template-columns:78px 1fr 48px;align-items:center;gap:12px;min-height:42px;font-size:14.5px}
+.sl output{font-size:12.5px;opacity:.7;text-align:right;font-variant-numeric:tabular-nums}
+.sl input[type=range]{width:100%}
+.cbtns{display:flex;gap:10px;margin-top:14px}
+.cbtns .btn{margin-top:0}
+.btn.pri{background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.18));font-weight:600}
 @media(max-width:640px){
-  :root{--bar:124px}
-  body.compact main{padding:0 14px 10px;flex-direction:column;justify-content:flex-end}
-  body.compact #clock{left:18px;top:22px}
+  :root{--bar:calc(124px + env(safe-area-inset-top))}
+  header{padding-top:calc(8px + env(safe-area-inset-top))}
+  body.compact main{padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
+    flex-direction:column;justify-content:flex-end}
+  body.compact #clock{left:18px;top:calc(env(safe-area-inset-top) + 12px)}
   body.compact #sbox,body.compact #sbox:focus-within{max-width:none}
   .search{height:54px}
   #greet{font-size:20px}
   .know img{width:72px;height:72px}
 }
-@media(prefers-reduced-motion:reduce){#wall.aurora{animation:none}.card{transition:opacity .2s}}
+@media(prefers-reduced-motion:reduce){#wall.aurora{animation:none}.card{transition:opacity .2s}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
-<body>
+<body class="intro">
 
 <div id="wall"><div id="media"></div></div>
 <div id="grain"></div>
@@ -248,7 +322,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 <div id="veil"></div>
 <div id="prog"></div>
 
-<section id="results" aria-live="polite"><div class="wrap" id="rbox"></div></section>
+<section id="results"><div class="wrap" id="rbox"></div></section>
+<div id="status" class="sr-only" aria-live="polite"></div>
 
 <div id="barBg"></div>
 
@@ -262,12 +337,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 <main>
   <div id="clock">
     <div id="date"></div>
-    <div id="time"></div>
+    <div id="time"><span id="tin"></span></div>
   </div>
   <div id="sbox">
     <form id="sf" class="glass search" autocomplete="off">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="text" name="q" enterkeyhint="search" autocapitalize="off" spellcheck="false" autocomplete="off">
+      <input id="q" type="text" name="q" enterkeyhint="search" autocapitalize="off" spellcheck="false" autocomplete="off" aria-label="Web durchsuchen">
       <kbd>/</kbd>
       <button class="go" type="submit" aria-label="Suchen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -281,6 +356,18 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </button>
 
+<div id="ehint" class="glass dark" role="status"></div>
+<section id="cedit" class="glass dark" role="dialog" aria-hidden="true">
+  <div class="ph"><div class="t" id="ceTitle"></div><button class="x" id="ceDone" type="button" aria-label="OK">✓</button></div>
+  <label class="sl"><span data-i="cSize"></span><input type="range" id="rgSz" min="50" max="150" step="1"><output id="ovSz"></output></label>
+  <label class="sl"><span data-i="cWeight"></span><input type="range" id="rgW" min="300" max="900" step="100"><output id="ovW"></output></label>
+  <label class="sl"><span data-i="cWidth"></span><input type="range" id="rgWd" min="60" max="180" step="1"><output id="ovWd"></output></label>
+  <label class="sl"><span data-i="cSpace"></span><input type="range" id="rgLs" min="-8" max="14" step="1"><output id="ovLs"></output></label>
+  <div class="sec-t" data-i="cFont"></div>
+  <div id="fonts2"></div>
+  <div class="cbtns"><button class="btn" id="ceReset" type="button" data-i="cReset"></button><button class="btn pri" id="ceOk" type="button" data-i="done"></button></div>
+</section>
+
 <aside id="panel" class="glass dark" aria-hidden="true">
   <div class="ph">
     <div><div class="brand">Revanced Fox V1</div><h2 data-i="settings"></h2></div>
@@ -289,15 +376,32 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 
   <div class="sec-t" data-i="general"></div>
   <label class="row"><span data-i="name"></span><input id="inName" type="text" maxlength="24"></label>
-  <div class="row"><span data-i="lang"></span>
-    <div class="seg" id="segLang"><button data-v="de">Deutsch</button><button data-v="en">English</button></div></div>
+  <div class="row"><span data-i="lang"></span><select id="selLang" aria-label="Language"></select></div>
+  <div class="row"><span data-i="engine"></span><select id="selEngine"></select></div>
   <div class="row"><span data-i="greet"></span><label class="sw"><input type="checkbox" id="cbGreet"><i></i></label></div>
   <div class="row"><span data-i="h12"></span><label class="sw"><input type="checkbox" id="cbH12"><i></i></label></div>
   <div class="row"><span data-i="sec"></span><label class="sw"><input type="checkbox" id="cbSec"><i></i></label></div>
 
+  <div class="sec-t" data-i="clockfont"></div>
+  <div id="fonts"></div>
+  <button class="btn" id="btnEditClock" type="button" data-i="editClock"></button>
+  <p class="hint" data-i="holdTip"></p>
+
   <div class="sec-t">FireBrave</div>
   <div class="row"><span data-i="sugg"></span><label class="sw"><input type="checkbox" id="cbSugg"><i></i></label></div>
   <div class="row"><span data-i="know"></span><label class="sw"><input type="checkbox" id="cbKnow"><i></i></label></div>
+  <div class="row"><span data-i="ddgToggle"></span><label class="sw"><input type="checkbox" id="cbDdg"><i></i></label></div>
+  <p class="hint" data-i="ddgHint"></p>
+  <input id="inInst" type="text" inputmode="url" autocapitalize="off" spellcheck="false">
+  <p class="hint" data-i="instHint"></p>
+  <button class="btn" id="btnTest" type="button" data-i="testBtn"></button>
+  <p class="hint" id="testOut"></p>
+  <button class="btn" id="btnDiag" type="button" data-i="diagBtn"></button>
+  <p class="hint" id="diagOut" style="white-space:pre-line"></p>
+
+  <div class="sec-t" data-i="community"></div>
+  <a class="btn discord" id="btnDiscord" href="https://discord.gg/pXv4VuUakk" target="_blank" rel="noopener noreferrer" data-i="discord"></a>
+  <p class="hint" data-i="discordHint"></p>
 
   <div class="sec-t" data-i="wall"></div>
   <div id="walls"></div>
@@ -313,6 +417,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
   <div class="row"><span data-i="dim"></span><input type="range" id="rgDim" min="0" max="80"></div>
   <div class="row"><span data-i="blur"></span><input type="range" id="rgBlur" min="0" max="24"></div>
 
+  <div class="sec-t" data-i="about"></div>
+  <p class="about" data-i="info"></p>
+
+  <button class="btn" id="btnCopyCfg" type="button" data-i="copyCfg"></button>
+  <p class="hint" data-i="copyHint"></p>
+
   <button class="btn warn" id="btnReset" style="margin-top:20px"></button>
 </aside>
 
@@ -321,49 +431,251 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 "use strict";
 
 const T = {
+  en:{settings:"Settings",general:"General",name:"Your name",lang:"Language",greet:"Greeting",h12:"12-hour clock",sec:"Seconds",
+      clockfont:"Clock font",
+      info:"FireBrave stays tracker-free, ad-free and free of charge – just browse freely.",
+      about:"About FireBrave",community:"Community",discord:"Join our Discord",discordHint:"Feedback, ideas and updates about FireBrave – join our Discord!",
+      sugg:"Suggestions",know:"Knowledge card (Wikipedia)",
+      ddgToggle:"DuckDuckGo Instant Answers",
+      ddgHint:"Free, tracker-free supplementary answers (definitions, calculator).",
+      instPh:"Search server URL (your FireBrave Worker)",
+      instHint:"Enter the address of your free FireBrave Worker (file firebrave-worker.js) to get Google-style results from the whole web – forums, news on every topic, images and videos. Without it FireBrave uses free, tracker-free sources (Wikipedia, Marginalia, Reddit, Hacker News, Stack Exchange, Openverse, NASA and more).",
+      testBtn:"Test search server",diagBtn:"Test free sources",engine:"Search engine",ownView:"FireBrave view (free sources)",diagNote:"✓ works · ○ reachable but nothing found · ✗ blocked by the browser or unreachable",testing:"Testing …",testNone:"No search server entered yet.",testFail:"Not reachable – please check the address.",testOk:"Connected",
+      wall:"Wallpaper",upload:"Your own image, GIF or video …",url:"…or paste image/video URL + Enter",fx:"Effect",amount:"Amount",
+      look:"Appearance",dim:"Dim",blur:"Blur",reset:"Reset everything",search:"Search with FireBrave",namePh:"Optional",
+      fxn:{none:"Off",snow:"Snow",rain:"Rain",stars:"Stars",fireflies:"Fireflies"},
+      g:["Good night","Good morning","Good afternoon","Good evening"],
+      resFor:"Results for",via:"via",noTitle:"Keep searching here",
+      noBody:"FireBrave has no direct results for this search right now. Open it in one of these tracker-free search engines:",
+      setInst:"Set up search server",moreOn:"Keep searching on",end:"No more results",wiki:"Read on Wikipedia",
+      catAll:"All",catImg:"Images",catNews:"News",catVid:"Videos",catForum:"Forums",
+      tabNeedsSearx:"Set up a search server in the settings to use this tab.",
+      loading:"Loading…",viaSearx:"Search server",viaFree:"Free & tracker-free",
+      hnPts:"points",hnCom:"comments",answers:"answers",score:"score",
+      editClock:"Customize clock",editHint:"Tap the clock to adjust · tap the background to save",done:"Done",
+      cSize:"Size",cWeight:"Weight",cWidth:"Length",cSpace:"Spacing",cFont:"Font",cReset:"Reset",
+      holdTip:"Or hold the clock for 5 seconds.",
+      copyCfg:"Copy current look as default",copyHint:"Paste it into config.json as the value of “defaults” – then FireBrave looks the same everywhere, even if the browser clears its data.",copied:"Copied! Now paste it into config.json."},
   de:{settings:"Einstellungen",general:"Allgemein",name:"Dein Name",lang:"Sprache",greet:"Begrüßung",h12:"12-Stunden-Format",sec:"Sekunden",
-      sugg:"Suchvorschläge",know:"Wissenskarte",
+      clockfont:"Uhr-Schriftart",
+      info:"FireBrave bleibt trackerfrei, ohne Werbung und ohne Gebühr – einfach nur frei surfen.",
+      about:"Über FireBrave",community:"Community",discord:"Discord beitreten",discordHint:"Feedback, Ideen und Updates zu FireBrave – komm auf unseren Discord!",
+      sugg:"Suchvorschläge",know:"Wissenskarte (Wikipedia)",
+      ddgToggle:"DuckDuckGo Instant Answers",
+      ddgHint:"Kostenlose, trackerfreie Zusatz-Antworten (Definitionen, Taschenrechner).",
+      instPh:"Such-Server-URL (dein FireBrave-Worker)",
+      instHint:"Trag hier die Adresse deines kostenlosen FireBrave-Workers (Datei firebrave-worker.js) ein, um Google-artige Ergebnisse aus dem ganzen Web zu bekommen – inkl. Foren, News zu allen Themen, Bildern und Videos. Ohne Worker nutzt FireBrave kostenlose, trackerfreie Quellen (Wikipedia, Marginalia, Reddit, Hacker News, Stack Exchange, Openverse, NASA u. a.).",
+      testBtn:"Such-Server testen",diagBtn:"Freie Quellen testen",engine:"Suchmaschine",ownView:"FireBrave-Ansicht (freie Quellen)",diagNote:"✓ funktioniert · ○ erreichbar, aber nichts gefunden · ✗ vom Browser blockiert oder nicht erreichbar",testing:"Teste …",testNone:"Noch kein Such-Server eingetragen.",testFail:"Nicht erreichbar – bitte Adresse prüfen.",testOk:"Verbunden",
       wall:"Hintergrund",upload:"Eigenes Bild, GIF oder Video …",url:"…oder Bild-/Video-URL einfügen und Enter drücken",fx:"Effekt",amount:"Menge",
       look:"Darstellung",dim:"Abdunkeln",blur:"Weichzeichnen",reset:"Alles zurücksetzen",search:"Mit FireBrave suchen",namePh:"Optional",
       fxn:{none:"Aus",snow:"Schnee",rain:"Regen",stars:"Sterne",fireflies:"Glühwürmchen"},
       g:["Gute Nacht","Guten Morgen","Guten Tag","Guten Abend"],
-      resFor:"Ergebnisse für",via:"über",noTitle:"Suche fehlgeschlagen",
-      noBody:"Die Anfrage konnte nicht geladen werden. Prüfe deine Internetverbindung. Wenn du fortfahren möchtest, kannst du die Suche direkt aufrufen:",
-      moreOn:"Weitersuchen bei",end:"Keine weiteren Ergebnisse",wiki:"Auf Wikipedia lesen",
-      didYouMean:"Meinten Sie",alle:"Alle",bilder:"Bilder",news:"Nachrichten"},
-  en:{settings:"Settings",general:"General",name:"Your name",lang:"Language",greet:"Greeting",h12:"12-hour clock",sec:"Seconds",
-      sugg:"Search suggestions",know:"Knowledge card",
-      wall:"Wallpaper",upload:"Your own image, GIF or video …",url:"…or paste an image/video URL and press Enter",fx:"Effect",amount:"Amount",
-      look:"Appearance",dim:"Dim",blur:"Blur",reset:"Reset everything",search:"Search with FireBrave",namePh:"Optional",
-      fxn:{none:"Off",snow:"Snow",rain:"Rain",stars:"Stars",fireflies:"Fireflies"},
-      g:["Good night","Good morning","Good afternoon","Good evening"],
-      resFor:"Results for",via:"via",noTitle:"Search failed",
-      noBody:"The request could not be loaded. Check your internet connection. If you want to continue, you can open the search directly:",
-      moreOn:"Keep searching on",end:"No more results",wiki:"Read on Wikipedia",
-      didYouMean:"Did you mean",alle:"All",bilder:"Images",news:"News"}
+      resFor:"Ergebnisse für",via:"über",noTitle:"Hier geht's weiter",
+      noBody:"Für diese Suche hat FireBrave gerade keine direkten Treffer. Öffne sie bei einer dieser trackerfreien Suchmaschinen:",
+      setInst:"Such-Server einrichten",moreOn:"Weitersuchen bei",end:"Keine weiteren Ergebnisse",wiki:"Auf Wikipedia lesen",
+      catAll:"Alle",catImg:"Bilder",catNews:"News",catVid:"Videos",catForum:"Foren",
+      tabNeedsSearx:"Richte in den Einstellungen einen Such-Server ein, um diesen Tab zu nutzen.",
+      loading:"Lädt…",viaSearx:"Such-Server",viaFree:"Frei & trackerfrei",
+      hnPts:"Punkte",hnCom:"Kommentare",answers:"Antworten",score:"Score",
+      editClock:"Uhr anpassen",editHint:"Tippe auf die Uhr zum Anpassen · tippe in den Hintergrund zum Speichern",done:"Fertig",
+      cSize:"Größe",cWeight:"Dicke",cWidth:"Länge",cSpace:"Abstand",cFont:"Schrift",cReset:"Zurücksetzen",
+      holdTip:"Oder halte die Uhr 5 Sekunden gedrückt.",
+      copyCfg:"Aussehen als Standard kopieren",copyHint:"Füge es in der config.json als Wert von „defaults“ ein – dann sieht FireBrave überall gleich aus, auch wenn der Browser seine Daten löscht.",copied:"Kopiert! Jetzt in config.json einfügen."},
+  es:{settings:"Ajustes",general:"General",name:"Tu nombre",lang:"Idioma",greet:"Saludo",h12:"Formato de 12 horas",sec:"Segundos",clockfont:"Fuente del reloj",
+      info:"FireBrave se mantiene sin rastreadores, sin publicidad y gratis: simplemente navega libremente.",
+      about:"Acerca de FireBrave",community:"Comunidad",discord:"Unirse a Discord",discordHint:"Opiniones, ideas y novedades de FireBrave: ¡únete a nuestro Discord!",
+      sugg:"Sugerencias",know:"Tarjeta de conocimiento (Wikipedia)",wall:"Fondo",upload:"Tu propia imagen, GIF o vídeo …",url:"…o pega la URL de imagen/vídeo y pulsa Enter",
+      fx:"Efecto",amount:"Cantidad",look:"Apariencia",dim:"Oscurecer",blur:"Desenfoque",reset:"Restablecer todo",search:"Buscar con FireBrave",namePh:"Opcional",
+      fxn:{none:"No",snow:"Nieve",rain:"Lluvia",stars:"Estrellas",fireflies:"Luciérnagas"},
+      g:["Buenas noches","Buenos días","Buenas tardes","Buenas noches"],resFor:"Resultados de",
+      catAll:"Todo",catImg:"Imágenes",catNews:"Noticias",catVid:"Vídeos",catForum:"Foros",loading:"Cargando…",hnPts:"puntos",hnCom:"comentarios",answers:"respuestas",score:"puntos",
+      moreOn:"Seguir buscando en",end:"No hay más resultados",wiki:"Leer en Wikipedia",
+      editClock:"Personalizar reloj",editHint:"Toca el reloj para ajustar · toca el fondo para guardar",done:"Listo",
+      cSize:"Tamaño",cWeight:"Grosor",cWidth:"Longitud",cSpace:"Espaciado",cFont:"Fuente",cReset:"Restablecer",holdTip:"O mantén pulsado el reloj 5 segundos.",
+      noTitle:"Sigue buscando aquí",noBody:"Ahora mismo FireBrave no tiene resultados directos para esta búsqueda. Ábrela en uno de estos buscadores sin rastreo:"},
+  fr:{settings:"Paramètres",general:"Général",name:"Votre nom",lang:"Langue",greet:"Salutation",h12:"Format 12 heures",sec:"Secondes",clockfont:"Police de l'horloge",
+      info:"FireBrave reste sans traqueurs, sans publicité et gratuit : naviguez simplement librement.",
+      about:"À propos de FireBrave",community:"Communauté",discord:"Rejoindre Discord",discordHint:"Avis, idées et nouveautés sur FireBrave – rejoignez notre Discord !",
+      sugg:"Suggestions",know:"Fiche de connaissance (Wikipédia)",wall:"Arrière-plan",upload:"Votre image, GIF ou vidéo …",url:"…ou collez l'URL d'une image/vidéo puis Entrée",
+      fx:"Effet",amount:"Quantité",look:"Apparence",dim:"Assombrir",blur:"Flou",reset:"Tout réinitialiser",search:"Rechercher avec FireBrave",namePh:"Facultatif",
+      fxn:{none:"Non",snow:"Neige",rain:"Pluie",stars:"Étoiles",fireflies:"Lucioles"},
+      g:["Bonne nuit","Bonjour","Bon après-midi","Bonsoir"],resFor:"Résultats pour",
+      catAll:"Tout",catImg:"Images",catNews:"Actualités",catVid:"Vidéos",catForum:"Forums",loading:"Chargement…",hnPts:"points",hnCom:"commentaires",answers:"réponses",score:"score",
+      moreOn:"Continuer la recherche sur",end:"Plus de résultats",wiki:"Lire sur Wikipédia",
+      editClock:"Personnaliser l'horloge",editHint:"Touchez l'horloge pour régler · touchez l'arrière-plan pour enregistrer",done:"OK",
+      cSize:"Taille",cWeight:"Épaisseur",cWidth:"Longueur",cSpace:"Espacement",cFont:"Police",cReset:"Réinitialiser",holdTip:"Ou maintenez l'horloge 5 secondes.",
+      noTitle:"Continuez la recherche ici",noBody:"FireBrave n'a pas de résultats directs pour cette recherche pour le moment. Ouvrez-la dans l'un de ces moteurs sans traçage :"},
+  it:{settings:"Impostazioni",general:"Generali",name:"Il tuo nome",lang:"Lingua",greet:"Saluto",h12:"Formato 12 ore",sec:"Secondi",clockfont:"Carattere dell'orologio",
+      info:"FireBrave resta senza tracker, senza pubblicità e gratuito: naviga liberamente.",
+      about:"Informazioni su FireBrave",community:"Community",discord:"Unisciti a Discord",discordHint:"Feedback, idee e novità su FireBrave: unisciti al nostro Discord!",
+      sugg:"Suggerimenti",know:"Scheda enciclopedica (Wikipedia)",wall:"Sfondo",upload:"La tua immagine, GIF o video …",url:"…o incolla l'URL di immagine/video e premi Invio",
+      fx:"Effetto",amount:"Quantità",look:"Aspetto",dim:"Scurisci",blur:"Sfocatura",reset:"Ripristina tutto",search:"Cerca con FireBrave",namePh:"Facoltativo",
+      fxn:{none:"No",snow:"Neve",rain:"Pioggia",stars:"Stelle",fireflies:"Lucciole"},
+      g:["Buonanotte","Buongiorno","Buon pomeriggio","Buonasera"],resFor:"Risultati per",
+      catAll:"Tutto",catImg:"Immagini",catNews:"Notizie",catVid:"Video",catForum:"Forum",loading:"Caricamento…",hnPts:"punti",hnCom:"commenti",answers:"risposte",score:"punteggio",
+      moreOn:"Continua a cercare su",end:"Nessun altro risultato",wiki:"Leggi su Wikipedia",
+      editClock:"Personalizza orologio",editHint:"Tocca l'orologio per regolare · tocca lo sfondo per salvare",done:"Fatto",
+      cSize:"Dimensione",cWeight:"Spessore",cWidth:"Lunghezza",cSpace:"Spaziatura",cFont:"Carattere",cReset:"Ripristina",holdTip:"Oppure tieni premuto l'orologio per 5 secondi.",
+      noTitle:"Continua a cercare qui",noBody:"Al momento FireBrave non ha risultati diretti per questa ricerca. Aprila in uno di questi motori senza tracciamento:"},
+  pt:{settings:"Definições",general:"Geral",name:"O seu nome",lang:"Idioma",greet:"Saudação",h12:"Formato de 12 horas",sec:"Segundos",clockfont:"Tipo de letra do relógio",
+      info:"O FireBrave continua sem rastreadores, sem anúncios e gratuito – basta navegar livremente.",
+      about:"Sobre o FireBrave",community:"Comunidade",discord:"Entrar no Discord",discordHint:"Feedback, ideias e novidades do FireBrave – entre no nosso Discord!",
+      sugg:"Sugestões",know:"Cartão de conhecimento (Wikipédia)",wall:"Fundo",upload:"A sua imagem, GIF ou vídeo …",url:"…ou cole o URL de imagem/vídeo e prima Enter",
+      fx:"Efeito",amount:"Quantidade",look:"Aparência",dim:"Escurecer",blur:"Desfocar",reset:"Repor tudo",search:"Pesquisar com o FireBrave",namePh:"Opcional",
+      fxn:{none:"Não",snow:"Neve",rain:"Chuva",stars:"Estrelas",fireflies:"Pirilampos"},
+      g:["Boa noite","Bom dia","Boa tarde","Boa noite"],resFor:"Resultados para",
+      catAll:"Tudo",catImg:"Imagens",catNews:"Notícias",catVid:"Vídeos",catForum:"Fóruns",loading:"A carregar…",hnPts:"pontos",hnCom:"comentários",answers:"respostas",score:"pontos",
+      moreOn:"Continuar a pesquisar em",end:"Sem mais resultados",wiki:"Ler na Wikipédia",
+      editClock:"Personalizar relógio",editHint:"Toque no relógio para ajustar · toque no fundo para guardar",done:"Concluído",
+      cSize:"Tamanho",cWeight:"Espessura",cWidth:"Comprimento",cSpace:"Espaçamento",cFont:"Tipo de letra",cReset:"Repor",holdTip:"Ou mantenha o relógio premido durante 5 segundos.",
+      noTitle:"Continue a pesquisar aqui",noBody:"De momento o FireBrave não tem resultados diretos para esta pesquisa. Abra-a num destes motores sem rastreamento:"},
+  nl:{settings:"Instellingen",general:"Algemeen",name:"Je naam",lang:"Taal",greet:"Begroeting",h12:"12-uursklok",sec:"Seconden",clockfont:"Klok-lettertype",
+      info:"FireBrave blijft trackervrij, zonder advertenties en gratis – gewoon vrij surfen.",
+      about:"Over FireBrave",community:"Community",discord:"Join onze Discord",discordHint:"Feedback, ideeën en updates over FireBrave – kom naar onze Discord!",
+      sugg:"Suggesties",know:"Kenniskaart (Wikipedia)",wall:"Achtergrond",upload:"Je eigen afbeelding, gif of video …",url:"…of plak een afbeeldings-/video-URL en druk op Enter",
+      fx:"Effect",amount:"Hoeveelheid",look:"Weergave",dim:"Verduisteren",blur:"Vervagen",reset:"Alles resetten",search:"Zoeken met FireBrave",namePh:"Optioneel",
+      fxn:{none:"Uit",snow:"Sneeuw",rain:"Regen",stars:"Sterren",fireflies:"Vuurvliegjes"},
+      g:["Goedenacht","Goedemorgen","Goedemiddag","Goedenavond"],resFor:"Resultaten voor",
+      catAll:"Alles",catImg:"Afbeeldingen",catNews:"Nieuws",catVid:"Video's",catForum:"Forums",loading:"Laden…",hnPts:"punten",hnCom:"reacties",answers:"antwoorden",score:"score",
+      moreOn:"Verder zoeken op",end:"Geen resultaten meer",wiki:"Lees op Wikipedia",
+      editClock:"Klok aanpassen",editHint:"Tik op de klok om aan te passen · tik op de achtergrond om op te slaan",done:"Klaar",
+      cSize:"Grootte",cWeight:"Dikte",cWidth:"Lengte",cSpace:"Spatiëring",cFont:"Lettertype",cReset:"Resetten",holdTip:"Of houd de klok 5 seconden ingedrukt.",
+      noTitle:"Zoek hier verder",noBody:"FireBrave heeft op dit moment geen directe resultaten voor deze zoekopdracht. Open hem in een van deze trackervrije zoekmachines:"},
+  pl:{settings:"Ustawienia",general:"Ogólne",name:"Twoje imię",lang:"Język",greet:"Powitanie",h12:"Format 12-godzinny",sec:"Sekundy",clockfont:"Czcionka zegara",
+      info:"FireBrave pozostaje bez trackerów, bez reklam i bezpłatny – po prostu swobodnie przeglądaj sieć.",
+      about:"O FireBrave",community:"Społeczność",discord:"Dołącz do Discorda",discordHint:"Opinie, pomysły i nowości o FireBrave – dołącz do naszego Discorda!",
+      sugg:"Podpowiedzi",know:"Karta wiedzy (Wikipedia)",wall:"Tło",upload:"Własny obraz, GIF lub wideo …",url:"…albo wklej adres obrazu/wideo i naciśnij Enter",
+      fx:"Efekt",amount:"Ilość",look:"Wygląd",dim:"Przyciemnienie",blur:"Rozmycie",reset:"Zresetuj wszystko",search:"Szukaj z FireBrave",namePh:"Opcjonalnie",
+      fxn:{none:"Wył.",snow:"Śnieg",rain:"Deszcz",stars:"Gwiazdy",fireflies:"Świetliki"},
+      g:["Dobranoc","Dzień dobry","Miłego dnia","Dobry wieczór"],resFor:"Wyniki dla",
+      catAll:"Wszystko",catImg:"Obrazy",catNews:"Wiadomości",catVid:"Wideo",catForum:"Fora",loading:"Ładowanie…",hnPts:"punktów",hnCom:"komentarzy",answers:"odpowiedzi",score:"wynik",
+      moreOn:"Szukaj dalej w",end:"Brak kolejnych wyników",wiki:"Czytaj w Wikipedii",
+      editClock:"Dostosuj zegar",editHint:"Dotknij zegara, aby dostosować · dotknij tła, aby zapisać",done:"Gotowe",
+      cSize:"Rozmiar",cWeight:"Grubość",cWidth:"Długość",cSpace:"Odstępy",cFont:"Czcionka",cReset:"Resetuj",holdTip:"Albo przytrzymaj zegar przez 5 sekund.",
+      noTitle:"Szukaj dalej tutaj",noBody:"FireBrave nie ma teraz bezpośrednich wyników dla tego wyszukiwania. Otwórz je w jednej z tych wyszukiwarek bez śledzenia:"},
+  tr:{settings:"Ayarlar",general:"Genel",name:"Adın",lang:"Dil",greet:"Karşılama",h12:"12 saat biçimi",sec:"Saniye",clockfont:"Saat yazı tipi",
+      info:"FireBrave izleyicisiz, reklamsız ve ücretsiz kalır – sadece özgürce gez.",
+      about:"FireBrave Hakkında",community:"Topluluk",discord:"Discord'a katıl",discordHint:"FireBrave hakkında geri bildirim, fikir ve güncellemeler – Discord'umuza katıl!",
+      sugg:"Öneriler",know:"Bilgi kartı (Vikipedi)",wall:"Arka plan",upload:"Kendi resmin, GIF'in veya videon …",url:"…veya resim/video URL'si yapıştır ve Enter'a bas",
+      fx:"Efekt",amount:"Miktar",look:"Görünüm",dim:"Karart",blur:"Bulanıklık",reset:"Hepsini sıfırla",search:"FireBrave ile ara",namePh:"İsteğe bağlı",
+      fxn:{none:"Kapalı",snow:"Kar",rain:"Yağmur",stars:"Yıldızlar",fireflies:"Ateşböcekleri"},
+      g:["İyi geceler","Günaydın","İyi günler","İyi akşamlar"],resFor:"Sonuçlar:",
+      catAll:"Tümü",catImg:"Görseller",catNews:"Haberler",catVid:"Videolar",catForum:"Forumlar",loading:"Yükleniyor…",hnPts:"puan",hnCom:"yorum",answers:"yanıt",score:"puan",
+      moreOn:"Aramaya devam et:",end:"Başka sonuç yok",wiki:"Vikipedi'de oku",
+      editClock:"Saati özelleştir",editHint:"Ayarlamak için saate dokun · kaydetmek için arka plana dokun",done:"Bitti",
+      cSize:"Boyut",cWeight:"Kalınlık",cWidth:"Uzunluk",cSpace:"Aralık",cFont:"Yazı tipi",cReset:"Sıfırla",holdTip:"Ya da saate 5 saniye basılı tut.",
+      noTitle:"Aramaya burada devam et",noBody:"FireBrave'in şu anda bu arama için doğrudan sonucu yok. İzlemesiz arama motorlarından birinde aç:"},
+  ru:{settings:"Настройки",general:"Общие",name:"Ваше имя",lang:"Язык",greet:"Приветствие",h12:"12-часовой формат",sec:"Секунды",clockfont:"Шрифт часов",
+      info:"FireBrave остаётся без трекеров, без рекламы и бесплатным – просто свободный серфинг.",
+      about:"О FireBrave",community:"Сообщество",discord:"Вступить в Discord",discordHint:"Отзывы, идеи и новости о FireBrave – заходите в наш Discord!",
+      sugg:"Подсказки",know:"Карточка знаний (Википедия)",wall:"Фон",upload:"Своё фото, GIF или видео …",url:"…или вставьте ссылку на фото/видео и нажмите Enter",
+      fx:"Эффект",amount:"Количество",look:"Оформление",dim:"Затемнение",blur:"Размытие",reset:"Сбросить всё",search:"Искать с FireBrave",namePh:"Необязательно",
+      fxn:{none:"Выкл.",snow:"Снег",rain:"Дождь",stars:"Звёзды",fireflies:"Светлячки"},
+      g:["Спокойной ночи","Доброе утро","Добрый день","Добрый вечер"],resFor:"Результаты для",
+      catAll:"Все",catImg:"Картинки",catNews:"Новости",catVid:"Видео",catForum:"Форумы",loading:"Загрузка…",hnPts:"баллов",hnCom:"комментариев",answers:"ответов",score:"рейтинг",
+      moreOn:"Продолжить поиск в",end:"Больше результатов нет",wiki:"Читать в Википедии",
+      editClock:"Настроить часы",editHint:"Коснитесь часов для настройки · коснитесь фона, чтобы сохранить",done:"Готово",
+      cSize:"Размер",cWeight:"Толщина",cWidth:"Длина",cSpace:"Интервал",cFont:"Шрифт",cReset:"Сбросить",holdTip:"Или удерживайте часы 5 секунд.",
+      noTitle:"Продолжайте поиск здесь",noBody:"Сейчас у FireBrave нет прямых результатов по этому запросу. Откройте его в одной из поисковых систем без слежки:"}
 };
+const LANGS = [["de","Deutsch"],["en","English"],["es","Español"],["fr","Français"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["pl","Polski"],["tr","Türkçe"],["ru","Русский"]];
 
 const WALLS = [
-  {id:"dusk",n:"Dusk",css:"radial-gradient(120% 90% at 50% 15%,#d6d7de 0%,#a9adc1 34%,#6c7794 70%,#4b5679 100%)"},
-  {id:"aurora",n:"Aurora",aurora:true,css:"linear-gradient(135deg,#5b8cff,#b06bff 55%,#2ee6c4)"},
-  {id:"midnight",n:"Midnight",css:"radial-gradient(120% 100% at 50% 0%,#1f2a52 0%,#0f1530 55%,#05070f 100%)"},
-  {id:"sunset",n:"Sunset",css:"linear-gradient(180deg,#3b2a6b 0%,#c0508a 45%,#ff9a6b 80%,#ffd29a 100%)"},
-  {id:"ocean",n:"Ocean",css:"linear-gradient(160deg,#0f3d5e 0%,#1a7a8c 50%,#7fd6c2 100%)"},
-  {id:"forest",n:"Forest",css:"radial-gradient(110% 100% at 30% 10%,#4f8a64 0%,#254d3a 55%,#0e231a 100%)"},
-  {id:"rose",n:"Rosé",css:"radial-gradient(110% 100% at 70% 10%,#ffd9e2 0%,#e79ab4 45%,#8b5a86 100%)"},
-  {id:"graphite",n:"Graphite",css:"radial-gradient(120% 100% at 50% 0%,#4a4d57 0%,#23252c 60%,#0c0d10 100%)"}
+  {id:"dusk",     n:"Dusk",     css:"radial-gradient(120% 90% at 50% 15%,#d6d7de 0%,#a9adc1 34%,#6c7794 70%,#4b5679 100%)"},
+  {id:"aurora",   n:"Aurora",   aurora:true, css:"linear-gradient(135deg,#5b8cff,#b06bff 55%,#2ee6c4)"},
+  {id:"midnight", n:"Midnight", css:"radial-gradient(120% 100% at 50% 0%,#1f2a52 0%,#0f1530 55%,#05070f 100%)"},
+  {id:"sunset",   n:"Sunset",   css:"linear-gradient(180deg,#3b2a6b 0%,#c0508a 45%,#ff9a6b 80%,#ffd29a 100%)"},
+  {id:"ocean",    n:"Ocean",    css:"linear-gradient(160deg,#0f3d5e 0%,#1a7a8c 50%,#7fd6c2 100%)"},
+  {id:"forest",   n:"Forest",   css:"radial-gradient(110% 100% at 30% 10%,#4f8a64 0%,#254d3a 55%,#0e231a 100%)"},
+  {id:"rose",     n:"Rosé",     css:"radial-gradient(110% 100% at 70% 10%,#ffd9e2 0%,#e79ab4 45%,#8b5a86 100%)"},
+  {id:"graphite", n:"Graphite", css:"radial-gradient(120% 100% at 50% 0%,#4a4d57 0%,#23252c 60%,#0c0d10 100%)"}
 ];
 const FX = ["none","snow","rain","stars","fireflies"];
 
-const DEF = {name:"",lang:"de",h12:false,sec:false,greet:true,wall:"dusk",url:"",fx:"snow",amount:45,dim:0,blur:0,sugg:true,know:true};
-let S = {...DEF};
-try { Object.assign(S, JSON.parse(localStorage.getItem("startpage") || "{}")); } catch(e){}
-const save = () => { try { localStorage.setItem("startpage", JSON.stringify(S)); } catch(e){} };
-const $ = id => document.getElementById(id);
-const t = () => T[S.lang] || T.de;
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/* 6 Uhr-Schriftarten (cs = Größenfaktor für breite Schriften, opsz = Fraunces-Optik) */
+const FONTS = [
+  {id:"fraunces", n:"Fraunces",       f:'"Fraunces",ui-serif,Georgia,serif',        cs:1,   opsz:true},
+  {id:"inter",    n:"Inter",          f:'"Inter",system-ui,sans-serif',             cs:1,   ls:"-.04em"},
+  {id:"grotesk",  n:"Space Grotesk",  f:'"Space Grotesk","Inter",sans-serif',       cs:.97, ls:"-.04em"},
+  {id:"mono",     n:"JetBrains Mono", f:'"JetBrains Mono",ui-monospace,monospace',  cs:.86, ls:"-.06em"},
+  {id:"orbitron", n:"Orbitron",       f:'"Orbitron","Inter",sans-serif',            cs:.74, ls:"0"},
+  {id:"playfair", n:"Playfair",       f:'"Playfair Display",Georgia,serif',         cs:.95, ls:"-.02em"}
+];
 
-let compact = false, showingResults = false, token = 0, currentCat = "general";
+/* forums braucht keine Instanz mehr (HN + Stack Overflow + Lemmy). Nur Videos braucht SearXNG. */
+const CATS = [
+  { id:"general", cat:"general", needsSearx:false, engines:"duckduckgo,brave,mojeek,startpage" },
+  { id:"images",  cat:"images",  needsSearx:false, engines:"qwant,wikimedia" },
+  { id:"news",    cat:"news",    needsSearx:false },
+  { id:"videos",  cat:"videos",  needsSearx:false },
+  { id:"forums",  cat:"general", needsSearx:false, engines:"reddit,stackoverflow,askubuntu,superuser,hackernews,lemmy" }
+];
+const catLabel = id => ({ general:t().catAll, images:t().catImg, news:t().catNews, videos:t().catVid, forums:t().catForum }[id]);
+
+const DEF = {name:"",lang:"de",engine:"ddg",h12:false,sec:false,greet:true,wall:"dusk",url:"",fx:"snow",amount:45,dim:0,blur:0,instance:"",sugg:true,know:true,ddg:true,font:"fraunces",
+  clock:{sz:100,w:700,wd:100,ls:0}};
+const CLOCK_DEF = DEF.clock;
+let S = {...DEF};
+let hadSaved = false, CFG = {};
+try { const raw = localStorage.getItem("startpage"); hadSaved = !!raw; if (raw) Object.assign(S, JSON.parse(raw)); } catch(e){}
+try { CFG = JSON.parse(localStorage.getItem("startpage_cfg") || "{}") || {}; } catch(e){}
+const mergeClock = c => ({...CLOCK_DEF, ...(c && typeof c === "object" ? c : {})});
+/* Die zuletzt geladene config.json liefert die Startwerte, solange man selbst noch nichts verstellt hat */
+if (!hadSaved && CFG.defaults && typeof CFG.defaults === "object") Object.assign(S, CFG.defaults);
+S.clock = mergeClock(S.clock);
+const save = () => { try { localStorage.setItem("startpage", JSON.stringify(S)); hadSaved = true; } catch(e){} };
+/* Den Browser bitten, die Einstellungen dauerhaft zu behalten */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+
+/* ====== Zentrale Konfiguration (config.json, z. B. aus deinem GitHub-Repo) ======
+   Liegt index.html mit config.json im selben GitHub-Pages-Repo, reicht "config.json".
+   Alternativ eine volle URL, z. B. https://raw.githubusercontent.com/DEIN-NAME/DEIN-REPO/main/config.json */
+const CONFIG_URL = "config.json";
+const normInst = v => {
+  v = String(v || "").trim();
+  if (!v) return "";
+  if (!/^(https?:\/\/|\/)/i.test(v)) v = "https://" + v;
+  return v.replace(/\/+$/,"").replace(/\/search$/i,"");
+};
+/* Eigener Eintrag in den Einstellungen hat Vorrang, sonst der Server aus config.json */
+const inst = () => normInst(S.instance || CFG.searchServer);
+async function loadConfig(){
+  try {
+    const r = await tfetch(CONFIG_URL, {cache:"no-cache"}, 6000);
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || typeof j !== "object") return;
+    const hadServer = !!inst();
+    CFG = j;
+    try { localStorage.setItem("startpage_cfg", JSON.stringify(j)); } catch(e){}
+    if (j.discord) $("btnDiscord").href = j.discord;
+    if (!hadSaved && j.defaults && typeof j.defaults === "object"){
+      Object.assign(S, j.defaults); S.clock = mergeClock(S.clock);
+      buildUI(); tick(); applyWall(); applyLook(); applyFx(); applyClock();
+    }
+    if (!hadServer && inst() && showingResults && cur) run(cur.q, false);
+  } catch(e){}
+}
+const $ = id => document.getElementById(id);
+const TT = {};
+const t = () => TT[S.lang] || (TT[S.lang] = (() => {
+  const o = T[S.lang] || {};
+  return {...T.en, ...o, fxn:{...T.en.fxn, ...(o.fxn || {})}};
+})());
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/* Suchmaschinen: Enter schickt die Suche direkt dorthin – läuft immer, lokal, ohne Server */
+const ENGINES = {ddg:["DuckDuckGo","https://duckduckgo.com/?q="],brave:["Brave Search","https://search.brave.com/search?q="],
+  startpage:["Startpage","https://www.startpage.com/sp/search?query="],mojeek:["Mojeek","https://www.mojeek.com/search?q="]};
+const engineUrl = v => (ENGINES[S.engine] || [0,0])[1] ? ENGINES[S.engine][1] + encodeURIComponent(v) : "";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FOPT = {credentials:"omit", referrerPolicy:"no-referrer"};
+/* fetch mit Zeitlimit – hängt nie ewig */
+const tfetch = (u, o = {}, ms = 8000) => {
+  const c = new AbortController(), id = setTimeout(() => c.abort(), ms);
+  return fetch(u, {...FOPT, ...o, signal:c.signal}).finally(() => clearTimeout(id));
+};
+
+let compact = false, showingResults = false, token = 0, activeCat = "general";
 
 const idb = {
   open(){ return new Promise((res,rej)=>{ const r=indexedDB.open("startpage",1);
@@ -373,33 +685,93 @@ const idb = {
   async del(k){ const db=await this.open(); return new Promise((res,rej)=>{ const q=db.transaction("kv","readwrite").objectStore("kv").delete(k); q.onsuccess=()=>res(); q.onerror=()=>rej(q.error); }); }
 };
 
+const REDUCE = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let tStruct = "", dgs = [];
+/* Jede Ziffer ist ein eigenes Element – ändert sie sich, gleitet sie weich ein */
+function renderTime(h, m, s){
+  const parts = (h + ":" + m).split("").map(c => ({c, k: c === ":" ? "col" : "dg"}));
+  if (s != null) String(s).split("").forEach((c,i) => parts.push({c, k:"dg sd" + (i === 0 ? " first" : "")}));
+  const struct = parts.map(x => x.k).join("|"), tin = $("tin");
+  if (struct !== tStruct){
+    tin.textContent = ""; tStruct = struct;
+    dgs = parts.map(x => { const sp = el("span", x.k, x.c); tin.appendChild(sp); return sp; });
+    return;
+  }
+  parts.forEach((x,i) => {
+    const sp = dgs[i]; if (sp.textContent === x.c) return;
+    sp.textContent = x.c;
+    if (!REDUCE){ sp.classList.remove("pop"); void sp.offsetWidth; sp.classList.add("pop"); }
+  });
+}
 function tick(){
-  const d = new Date(), loc = S.lang === "en" ? "en-US" : "de-DE";
+  const d = new Date();
   let h = d.getHours(); const m = String(d.getMinutes()).padStart(2,"0");
   if (S.h12) h = h % 12 || 12; else h = String(h).padStart(2,"0");
-  $("time").innerHTML = h + ":" + m + (S.sec ? `<span class="sec">${String(d.getSeconds()).padStart(2,"0")}</span>` : "");
-  $("date").textContent = new Intl.DateTimeFormat(loc,{weekday:"short",day:"numeric",month:"short"}).format(d).replace(",","");
+  renderTime(h, m, S.sec ? String(d.getSeconds()).padStart(2,"0") : null);
+  try { $("date").textContent = new Intl.DateTimeFormat(S.lang,{weekday:"short",day:"numeric",month:"short"}).format(d).replace(",",""); } catch(e){}
   const hr = d.getHours();
   const gi = hr < 5 ? 0 : hr < 12 ? 1 : hr < 18 ? 2 : hr < 22 ? 3 : 0;
   $("greet").textContent = t().g[gi] + (S.name ? ", " + S.name : "");
-  $("greet").style.opacity = S.greet ? .95 : 0;
+  $("greet").classList.toggle("off", !S.greet);
   if (!showingResults) document.title = h + ":" + m;
 }
 setInterval(tick, 1000);
 
-let objUrl = null;
+/* ====== Uhr: Schrift + eigene Größe / Dicke / Länge / Abstand ====== */
+function applyFont(){
+  const f = FONTS.find(x => x.id === S.font) || FONTS[0];
+  const r = document.documentElement.style;
+  r.setProperty("--clock", f.f);
+  r.setProperty("--cs", String(f.cs));
+  r.setProperty("--fls", f.ls || "-.025em");
+  $("time").style.fontVariationSettings = f.opsz ? '"opsz" 144' : "normal";
+  document.querySelectorAll(".fsw").forEach(b => b.classList.toggle("on", b.dataset.id === f.id));
+}
+function applyClock(){
+  const c = S.clock, r = document.documentElement.style;
+  r.setProperty("--usz", String(c.sz / 100));
+  r.setProperty("--uw", String(c.w));
+  r.setProperty("--cw", String(c.wd / 100));
+  r.setProperty("--uls", (c.ls / 100) + "em");
+  $("rgSz").value = c.sz; $("rgW").value = c.w; $("rgWd").value = c.wd; $("rgLs").value = c.ls;
+  $("ovSz").textContent = c.sz + "%"; $("ovW").textContent = c.w;
+  $("ovWd").textContent = c.wd + "%"; $("ovLs").textContent = (c.ls > 0 ? "+" : "") + c.ls;
+}
+function buildFonts(){
+  ["fonts","fonts2"].forEach(id => {
+    const box = $(id); box.innerHTML = "";
+    FONTS.forEach(f => {
+      const b = el("button","fsw"); b.type = "button"; b.dataset.id = f.id; b.title = f.n;
+      const big = el("b","", "12:34"); big.style.fontFamily = f.f;
+      if (f.opsz) big.style.fontVariationSettings = '"opsz" 72';
+      b.append(big, el("span","", f.n));
+      b.onclick = () => { S.font = f.id; save(); applyFont(); };
+      box.appendChild(b);
+    });
+  });
+}
+
+let objUrl = null, slow = false, spd = 1, spdT = 1;
 const isVideo = u => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u);
+/* Zeitlupe für den Hintergrund (Uhr-Editor): Video, Aurora-Animation und Partikel werden weich langsamer */
+function setSlow(on){
+  slow = on; spdT = on ? .2 : 1;
+  document.querySelectorAll("#media video").forEach(v => { v.playbackRate = on ? .25 : 1; });
+  try { $("wall").getAnimations().forEach(a => a.updatePlaybackRate(on ? .2 : 1)); } catch(e){}
+}
 function showMedia(url, video){
   const media = $("media"); media.innerHTML = "";
   if (video){
     const v = document.createElement("video");
     v.src = url; v.autoplay = v.loop = v.muted = v.playsInline = true; v.setAttribute("muted","");
+    v.playbackRate = slow ? .25 : 1;
     media.appendChild(v); v.play().catch(()=>{});
   } else {
-    media.style.background = `center/cover no-repeat url("${url.replace(/"/g,"%22")}")`;
+    const safe = url.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/[\r\n]/g,"");
+    media.style.background = `center/cover no-repeat url("${safe}")`;
   }
 }
-async function applyWall(){
+async function applyWall(fade){
   const wall = $("wall"), media = $("media");
   wall.className = S.blur ? "blurred" : "";
   wall.style.background = ""; media.style.background = ""; media.innerHTML = "";
@@ -418,6 +790,8 @@ async function applyWall(){
   }
   wall.style.filter = S.blur ? `blur(${S.blur}px)` : "";
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
+  if (fade && wall.animate && !REDUCE) wall.animate([{opacity:0},{opacity:1}], {duration:700, easing:"ease-out"});
+  if (slow) setSlow(true);
 }
 function applyLook(){
   $("dim").style.opacity = S.dim / 100;
@@ -426,13 +800,12 @@ function applyLook(){
 }
 
 const cv = $("fx"), cx = cv.getContext("2d");
-let W, H, P = [], raf = 0;
+let W, H, P = [], raf = 0, lastTs = 0, tt = 0;
 const rnd = (a,b) => a + Math.random()*(b-a);
 function fit(){
   const dpr = Math.min(devicePixelRatio||1, 2);
   W = innerWidth; H = innerHeight;
   cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
-  initFx();
 }
 function initFx(){
   P = [];
@@ -447,33 +820,37 @@ function initFx(){
     if (S.fx==="fireflies"){ P.push({x:rnd(0,W),y:rnd(0,H),r:rnd(2,5),ang:rnd(0,6.28),v:rnd(.2,.6),ph:rnd(0,6.28),sp:rnd(.0008,.002)}); }
   }
 }
+/* spd (1 = normal, .2 = Zeitlupe) gleitet weich auf den Zielwert; k macht die Bewegung bildraten-unabhängig */
 function frame(ts){
+  const dt = lastTs ? Math.min(ts - lastTs, 50) : 16.7; lastTs = ts;
+  spd += (spdT - spd) * Math.min(1, dt * .004);
+  const k = spd * dt / 16.7; tt += dt * spd;
   cx.clearRect(0,0,W,H);
   if (S.fx==="snow"){
     cx.fillStyle="#fff";
     for (const p of P){
-      p.ph+=p.sp*3; p.x+=Math.sin(p.ph)*.4+p.vx; p.y+=p.vy;
+      p.ph+=p.sp*3*k; p.x+=(Math.sin(p.ph)*.4+p.vx)*k; p.y+=p.vy*k;
       if (p.y>H+6){p.y=-6;p.x=rnd(0,W)} if (p.x>W+6)p.x=-6; if (p.x<-6)p.x=W+6;
       cx.globalAlpha=p.a; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
     }
   } else if (S.fx==="rain"){
     cx.strokeStyle="#fff"; cx.lineWidth=1; cx.lineCap="round";
     for (const p of P){
-      p.x+=p.vx; p.y+=p.vy;
+      p.x+=p.vx*k; p.y+=p.vy*k;
       if (p.y>H+30){p.y=-30;p.x=rnd(0,W+60)} if (p.x<-10)p.x=W+10;
       cx.globalAlpha=p.a; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(p.x+p.vx*1.4,p.y+p.l); cx.stroke();
     }
   } else if (S.fx==="stars"){
     cx.fillStyle="#fff";
     for (const p of P){
-      cx.globalAlpha=.25+.75*(.5+.5*Math.sin(ts*p.sp+p.ph));
+      cx.globalAlpha=.25+.75*(.5+.5*Math.sin(tt*p.sp+p.ph));
       cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
     }
   } else if (S.fx==="fireflies"){
     for (const p of P){
-      p.ang+=rnd(-.08,.08); p.x+=Math.cos(p.ang)*p.v; p.y+=Math.sin(p.ang)*p.v;
+      p.ang+=rnd(-.08,.08)*k; p.x+=Math.cos(p.ang)*p.v*k; p.y+=Math.sin(p.ang)*p.v*k;
       if (p.x<-20)p.x=W+20; if (p.x>W+20)p.x=-20; if (p.y<-20)p.y=H+20; if (p.y>H+20)p.y=-20;
-      const a=.35+.65*(.5+.5*Math.sin(ts*p.sp+p.ph)), R=p.r*5;
+      const a=.35+.65*(.5+.5*Math.sin(tt*p.sp+p.ph)), R=p.r*5;
       const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,R);
       g.addColorStop(0,"rgba(255,236,160,"+a+")"); g.addColorStop(.25,"rgba(255,220,120,"+a*.45+")"); g.addColorStop(1,"rgba(255,220,120,0)");
       cx.globalAlpha=1; cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,R,0,6.283); cx.fill();
@@ -482,7 +859,7 @@ function frame(ts){
   raf = requestAnimationFrame(frame);
 }
 function applyFx(){
-  cancelAnimationFrame(raf); raf = 0; initFx(); cx.clearRect(0,0,W,H);
+  cancelAnimationFrame(raf); raf = 0; lastTs = 0; initFx(); cx.clearRect(0,0,W,H);
   if (S.fx !== "none") raf = requestAnimationFrame(frame);
 }
 addEventListener("resize", () => { fit(); applyFx(); });
@@ -512,7 +889,7 @@ function setCompact(on){
 
 let sCtl, sTimer, sItems = [], sIdx = -1, typed = "";
 const SEARCH_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
-const wl = () => S.lang === "en" ? "en" : "de";
+const wl = () => /^[a-z]{2}$/.test(S.lang) ? S.lang : "en";
 function hideSugg(){ sg.classList.remove("open"); sIdx = -1; }
 function suggest(v){
   if (!S.sugg) return;
@@ -530,11 +907,11 @@ function suggest(v){
 function renderSugg(){
   sg.innerHTML = ""; sIdx = -1;
   if (!sItems.length || document.activeElement !== q){ sg.classList.remove("open"); return; }
-  sItems.forEach(txt => {
-    const b = el("button"); b.type = "button"; b.setAttribute("role","option");
+  sItems.forEach((txt, i) => {
+    const b = el("button"); b.type = "button"; b.setAttribute("role","option"); b.style.setProperty("--i", i);
     const ic = el("span"); ic.innerHTML = SEARCH_ICO; ic.style.display = "grid";
     b.append(ic, document.createTextNode(txt));
-    b.onclick = () => run(txt);
+    b.onclick = () => { const eu = engineUrl(txt); if (eu) location.href = eu; else run(txt); };
     sg.appendChild(b);
   });
   sg.classList.add("open");
@@ -572,6 +949,7 @@ sf.addEventListener("submit", e => {
   const v = q.value.trim(); if (!v) return;
   const looksLikeUrl = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(v);
   if (looksLikeUrl){ location.href = /^https?:\/\//i.test(v) ? v : "https://" + v; return; }
+  const eu = engineUrl(v); if (eu){ location.href = eu; return; }
   run(v);
 });
 
@@ -583,93 +961,114 @@ addEventListener("keydown", e => {
   if (e.key === "/" && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); q.focus(); q.select(); }
 });
 
+/* ====== FireBrave ====== */
 const FLAME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
+
 let io, cur = null;
-const io2 = new IntersectionObserver(es => { if (cur && es.some(x => x.isIntersecting)) loadWeb(cur); }, {root:resEl, rootMargin:"500px 0px"});
+const io2 = new IntersectionObserver(es => {
+  if (cur && es.some(x => x.isIntersecting)) loadMore(cur);
+}, { root:resEl, rootMargin:"500px 0px" });
+
 function mkIO(){
   if (io) io.disconnect();
   io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return;
     en.target.classList.add("in"); io.unobserve(en.target);
     setTimeout(() => en.target.style.setProperty("--d","0ms"), 1400);
-  }), {root:resEl, rootMargin:"0px 0px -4% 0px", threshold:.05});
+  }), { root:resEl, rootMargin:"0px 0px -4% 0px", threshold:.05 });
 }
 function reveal(card, i){ card.style.setProperty("--d", Math.min(i,7)*80 + "ms"); io.observe(card); }
+
+function buildTabs(){
+  const nav = el("nav"); nav.id = "tabs"; nav.setAttribute("role","tablist");
+  CATS.forEach((c, i) => {
+    const b = el("button","",catLabel(c.id));
+    b.dataset.cat = c.id; b.style.setProperty("--i", i); b.setAttribute("role","tab");
+    b.classList.toggle("on", c.id === activeCat);
+    b.onclick = () => {
+      if (c.id === activeCat || !cur) return;
+      activeCat = c.id;
+      try { history.replaceState({q:cur.q, cat:activeCat}, "", "?q=" + encodeURIComponent(cur.q) + (activeCat !== "general" ? "&cat=" + activeCat : "")); } catch(e){}
+      run(cur.q, false);
+    };
+    nav.appendChild(b);
+  });
+  return nav;
+}
 
 function externalLinks(qs){
   const e = encodeURIComponent(qs);
   return [
+    ["DuckDuckGo", "https://duckduckgo.com/?q=" + e],
+    ["Brave", "https://search.brave.com/search?q=" + e],
+    ["Startpage", "https://www.startpage.com/sp/search?query=" + e],
     ["Mojeek", "https://www.mojeek.com/search?q=" + e],
     ["Marginalia", "https://search.marginalia.nu/search?query=" + e],
-    ["DuckDuckGo", "https://duckduckgo.com/?q=" + e],
+    ["Reddit", "https://www.reddit.com/search/?q=" + e],
     ["Wikipedia", `https://${wl()}.wikipedia.org/w/index.php?search=` + e]
   ];
 }
 function chips(qs){
   const c = el("div","chips");
-  externalLinks(qs).forEach(([n,u]) => { const a = el("a","chip glass",n); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; c.appendChild(a); });
+  externalLinks(qs).forEach(([n,u]) => {
+    const a = el("a","chip glass",n); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+    c.appendChild(a);
+  });
   return c;
 }
 
-async function run(qs, push = true, cat = "general"){
+async function run(qs, push = true){
   const my = ++token;
   q.value = qs; sf.classList.add("has-text");
   setCompact(true); hideSugg(); sItems = [];
   if (isTouch || push) q.blur();
-  if (push){ try { history.pushState({q:qs,cat}, "", "?q=" + encodeURIComponent(qs) + (cat!=="general"?"&c="+cat:"")); } catch(e){} }
+  if (push){ try { history.pushState({q:qs, cat:activeCat}, "", "?q=" + encodeURIComponent(qs) + (activeCat !== "general" ? "&cat=" + activeCat : "")); } catch(e){} }
   document.title = qs + " – FireBrave";
   showingResults = true; document.body.classList.add("showres");
-  resEl.scrollTop = 0; mkIO();
-  currentCat = cat;
+  resEl.scrollTop = 0; mkIO(); box.innerHTML = "";
 
   const head = el("div","rhead");
   const mark = el("div","fbmark"); mark.innerHTML = FLAME; mark.append(document.createTextNode("FireBrave"));
   const meta = el("div","rmeta", `${t().resFor} „${qs}“`);
   head.append(mark, meta);
 
-  const tabs = el("div","tabs");
-  [["general",t().alle],["images",t().bilder],["news",t().news]].forEach(([id,label])=>{
-    const b = el("button", id===cat?"on":"", label); b.dataset.cat = id;
-    b.onclick = () => { if (b.classList.contains("on")) return; switchCat(qs, id); };
-    tabs.appendChild(b);
-  });
-
-  const inner = el("div","results-inner");
-  const kn = el("div","kn"), list = el("div","list"), sent = el("div","sent"), foot = el("div","foot");
+  const tabs = buildTabs();
+  const kn = el("div","kn"), wikiSlot = el("div"), ddgSlot = el("div");
+  kn.append(wikiSlot, ddgSlot);
+  const list = el("div","list"), sent = el("div","sent"), foot = el("div","foot");
   foot.append(el("div","lbl",t().moreOn), chips(qs));
-  inner.append(kn, list, sent, foot);
-  box.innerHTML = ""; box.append(head, tabs, inner);
+  box.append(head, tabs, kn, list, sent, foot);
 
   for (let i=0;i<3;i++){ const s = el("article","card glass sk"); s.innerHTML = "<i></i><i></i><i></i><i></i>"; list.appendChild(s); reveal(s,i); }
 
-  if (cat === "general" && S.know){
-    wiki(qs).then(p => {
+  if (activeCat === "general"){
+    if (S.know) wiki(qs).then(async p => {
       if (my !== token || !p) return;
-      const c = knowCard(p); kn.appendChild(c); reveal(c,0);
+      const c = knowCard(p); wikiSlot.appendChild(c); reveal(c,0);
+      const siteUrl = await wikiDirectUrl(p.title);
+      if (my !== token || !siteUrl) return;
+      const sc = siteLinkCard(p.title, siteUrl);
+      wikiSlot.appendChild(sc); reveal(sc,1);
+    }).catch(()=>{});
+    if (S.ddg) ddg(qs).then(d => {
+      if (my !== token || !d) return;
+      const c = ddgCard(d); ddgSlot.appendChild(c); reveal(c,1);
     }).catch(()=>{});
   }
 
-  cur = {q:qs, cat, page:0, done:false, loading:false, count:0, seen:new Set(), my, list, sent, meta, inner, tabs, kn, spellShown: false};
-  loadWeb(cur);
-}
-
-function switchCat(qs, cat){
-  const inner = box.querySelector(".results-inner");
-  const tabs = box.querySelector(".tabs");
-  if (!inner || !tabs || cat === currentCat) return;
-  const from = currentCat, to = cat;
-  const forward = ["general","images","news"].indexOf(to) > ["general","images","news"].indexOf(from);
-  tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.cat === to));
-  inner.classList.add(forward ? "out-left" : "out-right");
-  setTimeout(() => run(qs, false, to), 260);
+  const catCfg = CATS.find(c => c.id === activeCat) || CATS[0];
+  cur = { q:qs, cat:activeCat, cfg:catCfg, page:0, done:false, loading:false, count:0, seen:new Set(), my, list, sent, meta };
+  loadInitial(cur);
 }
 
 function closeResults(){
   showingResults = false; cur = null; token++;
   document.body.classList.remove("showres","scrolled");
-  $("wall").style.setProperty("--py","0px"); $("prog").style.transform = "scaleX(0)"; $("totop").classList.remove("show");
+  $("wall").style.setProperty("--py","0px");
+  $("prog").style.transform = "scaleX(0)";
+  $("totop").classList.remove("show");
   io2.disconnect(); tick();
-  try { if (location.search) history.pushState({}, "", location.pathname); } catch(e){}
+  try { if (location.search) history.replaceState(null, "", location.pathname); } catch(e){}
 }
 
 async function wiki(qs){
@@ -684,6 +1083,56 @@ async function wiki(qs){
   if (toks.length && !toks.some(x => title.includes(x) || x.includes(title))) return null;
   return p;
 }
+
+async function wikiDirectUrl(query){
+  try {
+    const r = await fetch(`https://${wl()}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&format=json&origin=*`, {credentials:"omit", referrerPolicy:"no-referrer"});
+    const j = await r.json();
+    const hit = j.query && j.query.search && j.query.search[0];
+    if (!hit) return null;
+    const title = hit.title;
+
+    const r2 = await fetch(`https://${wl()}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=text&section=0&format=json&origin=*`, {credentials:"omit", referrerPolicy:"no-referrer"});
+    const j2 = await r2.json();
+    const html = j2.parse && j2.parse.text && j2.parse.text["*"];
+    if (!html) return null;
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    const links = doc.querySelectorAll(".infobox a.external.text, .official-website a, a.external.text");
+
+    for (const a of links){
+      const href = a.href;
+      if (href && /^https?:\/\//i.test(href) && !href.includes("wikipedia.org") && !href.includes("wikidata.org") && !href.includes("wikimedia.org") && !href.includes("ISBN") && !href.includes("Special:")) {
+        return href;
+      }
+    }
+    return null;
+  } catch(e){ return null; }
+}
+
+function siteLinkCard(title, url){
+  let host = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  let domain = host;
+  try { domain = new URL(url).hostname; } catch(e){}
+  const a = el("a","card glass res site-link");
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+
+  const ico = el("span","s-ico");
+  const im = document.createElement("img");
+  im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+  im.src = `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+  im.onerror = () => { ico.textContent = (domain.replace(/^www\./,"")[0] || "?").toUpperCase(); };
+  ico.appendChild(im);
+
+  const info = el("div","s-info");
+  info.append(el("span","s-name", title), el("span","s-url", host));
+
+  const arr = el("span","s-arr", "↗");
+  a.append(ico, info, arr);
+  return a;
+}
+
 function knowCard(p){
   const c = el("article","card glass know");
   if (p.thumbnail){ const im = el("img"); im.src = p.thumbnail.source; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; c.appendChild(im); }
@@ -694,141 +1143,338 @@ function knowCard(p){
   return c;
 }
 
-async function searchWeb(qs, cat){
+async function ddg(qs){
   try {
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 5000);
-    
-    // DuckDuckGo HTML-Suche über CORS-Proxy
-    let qsMod = qs;
-    if (cat === "images") qsMod += " bilder";
-    if (cat === "news") qsMod += " news";
-    
-    const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(qsMod)}`)}`;
-    const r = await fetch(url, {signal:ctrl.signal, credentials:"omit", referrerPolicy:"no-referrer"});
-    clearTimeout(to);
-    
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const html = await r.text();
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    const results = [];
-    
-    // Rechtschreibkorrektur von DuckDuckGo abgreifen
-    let spellSuggestion = null;
-    const spellEl = doc.querySelector('.spell__link, .spell a, .did-you-mean a');
-    if (spellEl) {
-      spellSuggestion = spellEl.textContent.trim();
-    }
-
-    if (cat === "images") {
-      doc.querySelectorAll(".result").forEach(node => {
-        const a = node.querySelector(".result__a");
-        const img = node.querySelector("img");
-        if (a && img) {
-          let link = a.href;
-          if (link.includes("uddg=")) link = decodeURIComponent(link.split("uddg=")[1].split("&")[0]);
-          let src = img.getAttribute("data-src") || img.src;
-          if (src && src.startsWith("//")) src = "https:" + src;
-          results.push({ url: link, title: a.textContent.trim(), img_src: src, content: "" });
-        }
-      });
-    } else {
-      doc.querySelectorAll(".result").forEach(node => {
-        const a = node.querySelector(".result__a");
-        if (!a) return;
-        let link = a.href;
-        if (link.includes("uddg=")) link = decodeURIComponent(link.split("uddg=")[1].split("&")[0]);
-        const snippet = node.querySelector(".result__snippet");
-        results.push({ url: link, title: a.textContent.trim(), content: snippet ? snippet.textContent.trim() : "" });
-      });
-    }
-    
-    return { results, spell: spellSuggestion };
-  } catch(e) {
-    return { results: [], spell: null };
-  }
+    const u = `https://api.duckduckgo.com/?q=${encodeURIComponent(qs)}&format=json&no_html=1&skip_disambig=1`;
+    const r = await fetch(u, {credentials:"omit", referrerPolicy:"no-referrer"});
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || Array.isArray(j)) return null;
+    const hasAnswer = !!(j.Answer && String(j.Answer).trim());
+    const hasDef = !!(j.Definition && String(j.Definition).trim());
+    const hasNonWikiAbstract = !!(j.AbstractText && String(j.AbstractText).trim()) &&
+      (!j.AbstractURL || !/wikipedia\.org/i.test(j.AbstractURL));
+    if (!hasAnswer && !hasDef && !hasNonWikiAbstract) return null;
+    return j;
+  } catch(e){ return null; }
 }
-
-function webCard(r){
-  let host = "", path = "";
-  try { const u = new URL(r.url); if (!/^https?:$/.test(u.protocol)) return null; host = u.hostname.replace(/^www\./,""); path = decodeURIComponent(u.pathname).replace(/\/$/,""); } catch(e){ return null; }
-  const c = el("article","card glass res");
-  const u = el("div","u"), fav = el("span","fav", host[0] || "?");
-  u.append(fav, el("span","", host + (path && path !== "/" ? " › " + path.slice(1).split("/").join(" › ") : "")));
-  const a = el("a","t", r.title || host); a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-  c.append(u, a);
-  if (r.content) c.appendChild(el("p","", r.content));
+function ddgCard(d){
+  const c = el("article","card glass know");
+  if (d.Image && (d.Image.URL || d.Image.Source)){
+    const src = d.Image.URL || d.Image.Source;
+    const im = el("img"); im.src = src.startsWith("//") ? "https:" + src : src;
+    im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+    c.appendChild(im);
+  }
+  const b = el("div");
+  b.append(el("h3","", "DuckDuckGo"));
+  if (d.Answer) b.append(el("p","", d.Answer));
+  else if (d.Definition) b.append(el("p","", d.Definition));
+  else if (d.AbstractText) b.append(el("p","", d.AbstractText));
+  if (d.AbstractURL){
+    const a = el("a","", (d.AbstractSource || "DuckDuckGo") + " ↗");
+    a.href = d.AbstractURL; a.target = "_blank"; a.rel = "noopener noreferrer";
+    b.appendChild(a);
+  }
+  c.appendChild(b);
   return c;
 }
 
-async function loadWeb(st){
-  if (st.loading || st.done || st.my !== token) return;
-  st.loading = true; st.page++;
+/* ====== Quellen ====== */
 
-  const data = await searchWeb(st.q, st.cat);
-  
-  if (st.my !== token) return;
-  if (st.page === 1) st.list.innerHTML = "";
+/* Such-Server (FireBrave Worker oder SearXNG). null bei Fehler/keine Instanz. */
+async function searchSearx(qs, page, engines, cat){
+  if (!inst()) return null;
+  const params = new URLSearchParams({ q:qs, format:"json", pageno:String(page), language:wl(), categories:cat || "general" });
+  if (engines) params.set("engines", engines);
+  try {
+    const r = await tfetch(`${inst()}/search?${params}`, {}, 15000);
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || !Array.isArray(j.results)) return null;
+    return j.results.map(x => ({
+      title: x.title,
+      url: x.url,
+      content: x.content || "",
+      thumbnail: x.thumbnail || x.img_src || ""
+    })).filter(x => x.url && /^https?:/.test(x.url));
+  } catch(e){ return null; }
+}
 
-  // "Meinten Sie" Banner anzeigen (von DDG)
-  if (st.page === 1 && data.spell && !st.spellShown) {
-    st.spellShown = true;
-    const banner = el("div","spell glass dark");
-    banner.innerHTML = `${t().didYouMean}: <a>${data.spell.replace(/[<>]/g,"")}</a>?`;
-    banner.querySelector("a").onclick = () => run(data.spell);
-    st.inner.insertBefore(banner, st.inner.firstChild);
-    banner.style.opacity = "0"; requestAnimationFrame(()=>{ banner.style.transition="opacity .4s"; banner.style.opacity="1"; });
+/* Freie, trackerfreie, CORS-offene Quellen – laufen ohne eigenen Server. */
+const plain = s => { try { return new DOMParser().parseFromString(String(s||""), "text/html").documentElement.textContent || ""; } catch(e){ return String(s||""); } };
+const trim = (s,n) => { s = String(s||"").replace(/\s+/g," ").trim(); return s.length > n ? s.slice(0,n-1) + "…" : s; };
+const jget = async u => { const r = await tfetch(u, {}, 8000); if (!r.ok) throw 0; return r.json(); };
+
+async function freeWiki(qs, page){
+  const j = await jget(`https://${wl()}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(qs)}&srlimit=5&sroffset=${(page-1)*5}&format=json&origin=*`);
+  const hits = (j.query && j.query.search) || [];
+  return hits.map(h => ({
+    title: h.title,
+    url: `https://${wl()}.wikipedia.org/wiki/` + encodeURIComponent(h.title.replace(/ /g,"_")),
+    content: trim(plain(h.snippet), 220), thumbnail:""
+  }));
+}
+async function freeHN(qs, page, byDate){
+  const ep = byDate ? "search_by_date" : "search";
+  const j = await jget(`https://hn.algolia.com/api/v1/${ep}?query=${encodeURIComponent(qs)}&tags=story&page=${page-1}&hitsPerPage=10`);
+  return (j.hits || []).filter(h => h.title).map(h => ({
+    title: h.title,
+    url: "https://news.ycombinator.com/item?id=" + h.objectID,
+    content: `Hacker News · ${h.points||0} ${t().hnPts} · ${h.num_comments||0} ${t().hnCom}` + (h.url ? " · " + h.url.replace(/^https?:\/\/(www\.)?/,"").split("/")[0] : ""),
+    thumbnail:""
+  }));
+}
+async function freeSE(qs, page, site = "stackoverflow", label = "Stack Overflow"){
+  const j = await jget(`https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q=${encodeURIComponent(qs)}&site=${site}&pagesize=6&page=${page}`);
+  return (j.items || []).map(i => ({
+    title: plain(i.title),
+    url: i.link,
+    content: `${label} · ${i.score} ${t().score} · ${i.answer_count} ${t().answers}` + (i.tags && i.tags.length ? " · " + i.tags.slice(0,4).join(", ") : ""),
+    thumbnail:""
+  }));
+}
+async function freeLemmy(qs, page, host = "lemmy.world", sort = "TopAll"){
+  const j = await jget(`https://${host}/api/v3/search?q=${encodeURIComponent(qs)}&type_=Posts&sort=${sort}&limit=8&page=${page}`);
+  return (j.posts || []).map(p => ({
+    title: p.post.name,
+    url: p.post.ap_id || p.post.url,
+    content: "Lemmy" + (p.community ? " · " + p.community.name : "") + " · " + trim(p.post.body || "", 160),
+    thumbnail:""
+  })).filter(x => x.url);
+}
+/* Bilder: Openverse (offene Lizenzen), NASA, Art Institute of Chicago – keine Wikipedia */
+async function freeOpenverse(qs, page){
+  const j = await jget(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(qs)}&page_size=10&page=${page}`);
+  return (j.results || []).map(r => ({
+    title: r.title || "Openverse",
+    url: r.foreign_landing_url || r.url,
+    content: "Openverse" + (r.creator ? " · " + r.creator : "") + (r.license ? " · CC " + String(r.license).toUpperCase() : ""),
+    thumbnail: r.thumbnail || r.url
+  }));
+}
+async function freeNasa(qs, page){
+  const j = await jget(`https://images-api.nasa.gov/search?q=${encodeURIComponent(qs)}&media_type=image&page=${page}&page_size=5`);
+  return ((j.collection && j.collection.items) || []).slice(0,5).map(it => {
+    const d = it.data && it.data[0]; if (!d) return null;
+    return { title: d.title, url: "https://images.nasa.gov/details/" + encodeURIComponent(d.nasa_id),
+             content: "NASA · " + trim(plain(d.description || ""), 140),
+             thumbnail: it.links && it.links[0] ? it.links[0].href : "" };
+  }).filter(Boolean);
+}
+async function freeArtic(qs, page){
+  const j = await jget(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(qs)}&limit=5&page=${page}&fields=id,title,image_id,artist_display`);
+  return (j.data || []).filter(a => a.image_id).map(a => ({
+    title: a.title,
+    url: "https://www.artic.edu/artworks/" + a.id,
+    content: "Art Institute of Chicago · " + trim(a.artist_display || "", 120),
+    thumbnail: `https://www.artic.edu/iiif/2/${a.image_id}/full/240,/0/default.jpg`
+  }));
+}
+
+/* Weitere Quellen: Web, Foren, News, Videos */
+async function freeMarginalia(qs, page){
+  const j = await jget(`https://api.marginalia.nu/public/search/${encodeURIComponent(qs)}?count=8&page=${page}`);
+  return (j.results || []).map(r => ({ title: plain(r.title), url: r.url, content: "Marginalia · " + trim(plain(r.description), 200), thumbnail:"" }));
+}
+async function freeArchive(qs, page){
+  const j = await jget(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(qs)}&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=description&rows=4&page=${page}&output=json`);
+  const one = v => plain(Array.isArray(v) ? v.join(" ") : v);
+  return ((j.response && j.response.docs) || []).map(d => ({
+    title: one(d.title) || d.identifier,
+    url: "https://archive.org/details/" + d.identifier,
+    content: "Internet Archive · " + trim(one(d.description), 160), thumbnail:""
+  }));
+}
+async function freeReddit(qs, page){
+  const j = await jget(`https://www.reddit.com/search.json?q=${encodeURIComponent(qs)}&limit=${page*10}&raw_json=1`);
+  return ((j.data && j.data.children) || []).slice((page-1)*10).map(c => c.data).filter(d => d && d.title).map(d => ({
+    title: d.title,
+    url: "https://www.reddit.com" + d.permalink,
+    content: `Reddit · r/${d.subreddit} · ${d.score} ${t().score} · ${d.num_comments} ${t().hnCom}` + (d.selftext ? " · " + trim(d.selftext, 140) : ""),
+    thumbnail:""
+  }));
+}
+/* DuckDuckGo: einzige CORS-offene DDG-Schnittstelle (Instant Answer) – liefert Themen-Treffer */
+async function freeDDG(qs, page){
+  if (page > 1) return [];
+  const j = await jget(`https://api.duckduckgo.com/?q=${encodeURIComponent(qs)}&format=json&no_html=1&skip_disambig=1`);
+  const flat = [];
+  (j.Results || []).forEach(r => flat.push(r));
+  (j.RelatedTopics || []).forEach(r => r.Topics ? r.Topics.forEach(x => flat.push(x)) : flat.push(r));
+  return flat.filter(r => r.FirstURL && r.Text).map(r => ({
+    title: r.Text.split(" - ")[0].slice(0, 110),
+    url: r.FirstURL,
+    content: "DuckDuckGo · " + trim(r.Text, 200),
+    thumbnail: ""
+  }));
+}
+async function freeGdelt(qs, page){
+  if (page > 1) return [];
+  const j = await jget(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(qs)}&mode=artlist&maxrecords=15&format=json&sort=datedesc`);
+  return (j.articles || []).map(a => ({
+    title: a.title, url: a.url,
+    content: (a.domain || "") + (a.seendate ? " · " + a.seendate.slice(0,4) + "-" + a.seendate.slice(4,6) + "-" + a.seendate.slice(6,8) : ""),
+    thumbnail:""
+  }));
+}
+async function freeSepia(qs, page){
+  const j = await jget(`https://sepiasearch.org/api/v1/search/videos?search=${encodeURIComponent(qs)}&count=10&start=${(page-1)*10}`);
+  return (j.data || []).map(v => ({
+    title: v.name, url: v.url,
+    content: "PeerTube" + (v.account ? " · " + (v.account.displayName || v.account.name) : "") + " · " + trim(v.description || "", 140),
+    thumbnail: v.thumbnailUrl || ""
+  }));
+}
+function interleave(lists){
+  const out = [], n = Math.max(0, ...lists.map(l => l.length));
+  for (let i=0;i<n;i++) lists.forEach(l => { if (l[i]) out.push(l[i]); });
+  return out;
+}
+async function searchFree(st, page){
+  const qs = st.q, id = st.cfg.id;
+  const all = ps => Promise.allSettled(ps).then(r => interleave(r.map(x => x.status === "fulfilled" ? x.value : [])));
+  if (id === "general"){
+    /* DuckDuckGo-Treffer zuerst, danach weitere freie Quellen */
+    const [d, rest] = await Promise.all([freeDDG(qs,page).catch(() => []), all([freeMarginalia(qs,page), freeWiki(qs,page), freeArchive(qs,page)])]);
+    return [...d, ...rest];
   }
+  if (id === "forums") return all([
+    freeReddit(qs,page), freeHN(qs,page,false),
+    freeSE(qs,page), freeSE(qs,page,"superuser","Super User"), freeSE(qs,page,"askubuntu","Ask Ubuntu"),
+    freeLemmy(qs,page), freeLemmy(qs,page,"lemmy.ml")
+  ]);
+  if (id === "news") return all([freeGdelt(qs,page)]);
+  if (id === "images") return all([freeOpenverse(qs,page), freeNasa(qs,page), freeArtic(qs,page)]);
+  if (id === "videos") return all([freeSepia(qs,page)]);
+  return [];
+}
 
-  if (!data.results || !data.results.length){
-    st.done = true; st.loading = false;
-    if (st.page === 1){
-      const n = el("article","card glass note");
-      n.append(el("h3","",t().noTitle), el("p","",t().noBody));
-      n.append(chips(st.q)); st.list.appendChild(n); reveal(n,0);
-      st.meta.textContent = `${t().resFor} „${st.q}“`;
-    }
-    return;
+/* Such-Server zuerst; liefert er nichts oder ist er nicht erreichbar -> automatisch freie Quellen. */
+async function getResults(st, page){
+  if (inst()){
+    const r = await searchSearx(st.q, page, st.cfg.engines || "", st.cfg.cat);
+    if (r && r.length) return { items:r, via:"searx" };
   }
+  let items = [];
+  try { items = await searchFree(st, page); } catch(e){}
+  return { items, via:"free" };
+}
 
-  st.meta.textContent = `${t().resFor} „${st.q}“ · ${t().via} DuckDuckGo`;
+function noteCard(st, title, body, withBtn){
+  const n = el("article","card glass note");
+  n.append(el("h3","", title));
+  if (body) n.append(el("p","", body));
+  n.append(chips(st.q));
+  if (withBtn){
+    const btn = el("button","btn", t().setInst); btn.type = "button";
+    btn.style.marginTop = "14px";
+    btn.onclick = () => setPanel(true);
+    n.append(btn);
+  }
+  st.list.appendChild(n); reveal(n, 0);
+}
+
+function addCards(st, items){
   let added = 0;
-  
-  if (st.cat === "images") {
-    const grid = el("div","imgrid");
-    data.results.forEach(r => {
-      if (!r.img_src || st.seen.has(r.img_src)) return;
-      st.seen.add(r.img_src);
-      const a = el("a","imgcell"); a.href = r.url || r.img_src; a.target="_blank"; a.rel="noopener noreferrer";
-      const im = el("img"); im.src = r.img_src; im.alt = r.title || ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
-      a.append(im, el("span","", (r.title || "").slice(0,80)));
-      grid.appendChild(a); added++;
-    });
-    if (added) st.list.appendChild(grid);
-  } else {
-    data.results.forEach(r => {
-      if (!r.url || st.seen.has(r.url)) return;
-      st.seen.add(r.url);
-      const c = webCard(r);
-      if (c) { st.list.appendChild(c); reveal(c, added++); }
-    });
-  }
+  items.forEach(r => {
+    if (!r.url || st.seen.has(r.url)) return;
+    st.seen.add(r.url);
+    const c = webCard(r, st.cat);
+    if (!c) return;
+    st.list.appendChild(c); reveal(c, added++);
+  });
+  return added;
+}
 
-  st.count += added; st.loading = false;
-  if (!added){
-    st.done = true;
-    if (st.count) st.list.appendChild(el("div","end",t().end));
-    else { const n = el("article","card glass note"); n.append(el("h3","",t().noTitle), chips(st.q)); st.list.appendChild(n); reveal(n,0); }
-    io2.unobserve(st.sent);
+async function loadInitial(st){
+  const statusEl = $("status"); if (statusEl) statusEl.textContent = t().loading;
+  const empty = () => { st.list.innerHTML = ""; noteCard(st, t().noTitle, t().noBody, !inst()); st.done = true; };
+  try {
+    let res = await getResults(st, 1);
+    if (st.my !== token) return;
+    if (!res.items.length){            /* einmal kurz nachfassen, bevor wir aufgeben */
+      await sleep(900); if (st.my !== token) return;
+      res = await getResults(st, 1);   if (st.my !== token) return;
+    }
+    st.list.innerHTML = "";
+    const added = res.items.length ? addCards(st, res.items) : 0;
+    if (!added){ empty(); return; }
+    st.via = res.via; st.count = added; st.loading = false;
+    st.meta.textContent = `${t().resFor} „${st.q}“ · ${res.via === "searx" ? t().viaSearx : t().viaFree}`;
+    io2.observe(st.sent);
+    if (statusEl) statusEl.textContent = `${st.count} ${t().resFor} ${st.q}`;
+  } catch(e){
+    if (st.my === token) empty();
+  }
+}
+
+async function loadMore(st){
+  if (st.loading || st.done || st.my !== token) return;
+  st.loading = true;
+  st.page++;
+  const res = await getResults(st, st.page + 1);
+  if (st.my !== token) return;
+  if (!res || !res.items.length){
+    st.done = true; st.loading = false; io2.unobserve(st.sent);
     return;
   }
-  io2.unobserve(st.sent); io2.observe(st.sent);
+  const added = addCards(st, res.items);
+  st.count += added;
+  st.loading = false;
+  if (!added) st.done = true;
+  else { io2.unobserve(st.sent); io2.observe(st.sent); }
+}
+
+function webCard(r, cat){
+  let host = "", path = "";
+  try {
+    const u = new URL(r.url);
+    if (!/^https?:$/.test(u.protocol)) return null;
+    host = u.hostname.replace(/^www\./, "");
+    path = decodeURIComponent(u.pathname).replace(/\/$/, "");
+  } catch(e){ return null; }
+
+  const c = el("article","card glass res");
+
+  const u = el("div","u");
+  const letter = (host[0] || "?").toUpperCase();
+  const fav = el("span","fav", letter);
+  let h = 0; for (const ch of host) h = (h*31 + ch.charCodeAt(0)) | 0;
+  fav.style.background = `hsl(${(h % 360 + 360) % 360} 45% 45% / .75)`;
+  const pShort = path && path !== "/" ? " › " + path.slice(1).split("/").slice(0,2).join(" › ") : "";
+  u.append(fav, el("span","", host + pShort));
+
+  const a = el("a","t", r.title || host);
+  a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+
+  const showThumb = (cat === "images" || cat === "videos") && r.thumbnail;
+  if (showThumb){
+    const im = el("img","thumb");
+    im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+    im.src = r.thumbnail;
+    const content = el("div","rcontent");
+    content.append(u, a);
+    if (r.content) content.appendChild(el("p","", r.content));
+    c.classList.add("imgres");
+    c.append(im, content);
+  } else {
+    c.append(u, a);
+    if (r.content) c.appendChild(el("p","", r.content));
+  }
+  return c;
 }
 
 addEventListener("popstate", e => {
   const s = e.state;
-  if (s && s.q) run(s.q, false, s.cat || "general");
-  else { q.value = ""; sf.classList.remove("has-text"); if (showingResults) closeResults(); setCompact(false); }
+  if (s && s.q){
+    activeCat = s.cat || "general";
+    run(s.q, false);
+  } else {
+    q.value = ""; sf.classList.remove("has-text");
+    if (showingResults) closeResults();
+    setCompact(false);
+  }
 });
 
 let sTick = false;
@@ -846,41 +1492,104 @@ resEl.addEventListener("scroll", () => {
 $("totop").onclick = () => resEl.scrollTo({top:0, behavior:"smooth"});
 
 const panel = $("panel");
-function setPanel(open){ panel.classList.toggle("open", open); panel.setAttribute("aria-hidden", String(!open)); }
-$("gear").addEventListener("click", e => { e.stopPropagation(); setPanel(!panel.classList.contains("open")); });
+let panelOpen = false;
+function setPanel(open){
+  panelOpen = !!open;
+  if (panelOpen) [...panel.children].forEach((c,i) => c.style.setProperty("--i", Math.min(i,16)));
+  panel.classList.toggle("open", panelOpen);
+  document.body.classList.toggle("panel-open", panelOpen);
+  panel.setAttribute("aria-hidden", String(!panelOpen));
+  $("gear").setAttribute("aria-expanded", String(panelOpen));
+}
+/* Zahnrad wirkt exakt wie das X: zweiter Klick schließt das Panel sauber */
+$("gear").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setPanel(!panelOpen); $("gear").blur(); });
 $("close").addEventListener("click", () => setPanel(false));
-document.addEventListener("click", e => { if (!panel.contains(e.target) && !$("gear").contains(e.target)) setPanel(false); });
+document.addEventListener("pointerdown", e => { if (panelOpen && !panel.contains(e.target) && !$("gear").contains(e.target)) setPanel(false); });
 
 function buildUI(){
-  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t()[el.dataset.i]);
-  $("inName").placeholder = t().namePh; q.placeholder = t().search;
-  $("btnUpload").textContent = t().upload; $("inUrl").placeholder = t().url; $("btnReset").textContent = t().reset;
+  const L = t();
+  document.querySelectorAll("[data-i]").forEach(n => { if (L[n.dataset.i] != null) n.textContent = L[n.dataset.i]; });
+  $("inName").placeholder = L.namePh; q.placeholder = L.search; $("inInst").placeholder = L.instPh;
+  $("btnUpload").textContent = L.upload; $("inUrl").placeholder = L.url; $("btnReset").textContent = L.reset;
+  $("ceTitle").textContent = L.editClock; $("ehint").textContent = L.editHint;
   document.documentElement.lang = S.lang;
+  $("cbGreet").setAttribute("aria-label", L.greet);
+  $("cbH12").setAttribute("aria-label", L.h12);
+  $("cbSec").setAttribute("aria-label", L.sec);
+  $("cbSugg").setAttribute("aria-label", L.sugg);
+  $("cbKnow").setAttribute("aria-label", L.know);
+  $("cbDdg").setAttribute("aria-label", L.ddgToggle);
+  $("rgAmount").setAttribute("aria-label", L.amount);
+  $("rgDim").setAttribute("aria-label", L.dim);
+  $("rgBlur").setAttribute("aria-label", L.blur);
+  $("inInst").setAttribute("aria-label", L.instPh);
+  $("inUrl").setAttribute("aria-label", L.url);
+
+  const sl = $("selLang"); sl.innerHTML = "";
+  LANGS.forEach(([c,n]) => { const o = el("option","",n); o.value = c; sl.appendChild(o); });
+  sl.value = S.lang;
+  const se = $("selEngine"); se.innerHTML = "";
+  Object.keys(ENGINES).forEach(k => { const o = el("option","",ENGINES[k][0]); o.value = k; se.appendChild(o); });
+  { const o = el("option","",L.ownView); o.value = "own"; se.appendChild(o); }
+  se.value = ENGINES[S.engine] ? S.engine : "own";
 
   const walls = $("walls"); walls.innerHTML = "";
   WALLS.forEach(w => {
-    const b = document.createElement("button"); b.className = "wsw"; b.dataset.id = w.id; b.title = w.n;
+    const b = document.createElement("button"); b.className = "wsw"; b.dataset.id = w.id; b.title = w.n; b.type = "button";
     b.style.background = w.css; b.innerHTML = `<span>${w.n}</span>`;
-    b.onclick = () => { S.wall = w.id; save(); applyWall(); };
+    b.onclick = () => { S.wall = w.id; save(); applyWall(true); };
     walls.appendChild(b);
   });
   const seg = $("segFx"); seg.innerHTML = "";
   FX.forEach(f => {
-    const b = document.createElement("button"); b.dataset.v = f; b.textContent = t().fxn[f];
+    const b = document.createElement("button"); b.dataset.v = f; b.textContent = L.fxn[f]; b.type = "button";
     b.classList.toggle("on", S.fx === f);
     b.onclick = () => { S.fx = f; save(); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v===f)); applyFx(); };
     seg.appendChild(b);
   });
-  $("segLang").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.lang));
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
+  buildFonts(); applyFont(); applyClock();
 }
 
 $("inName").value = S.name;
 $("inName").oninput = e => { S.name = e.target.value.trim(); save(); tick(); };
-$("segLang").querySelectorAll("button").forEach(b => b.onclick = () => { S.lang = b.dataset.v; save(); buildUI(); tick(); });
-[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"]].forEach(([id,k]) => {
+$("selEngine").onchange = e => { S.engine = e.target.value; save(); };
+$("selLang").onchange = e => { S.lang = e.target.value; save(); buildUI(); tick(); if (showingResults && cur) run(cur.q, false); };
+[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"],["cbDdg","ddg"]].forEach(([id,k]) => {
   $(id).checked = !!S[k]; $(id).onchange = e => { S[k] = e.target.checked; save(); tick(); if (k === "sugg" && !S.sugg) hideSugg(); };
 });
+$("inInst").value = S.instance;
+$("inInst").addEventListener("change", e => {
+  S.instance = normInst(e.target.value); e.target.value = S.instance; save();
+  if (showingResults && q.value.trim()) run(q.value.trim(), false);
+});
+/* Such-Server testen: zeigt pro Suchmaschine, wie viele Treffer kamen */
+$("btnTest").onclick = async () => {
+  const out = $("testOut"), L = t(), base = inst();
+  if (!base){ out.textContent = L.testNone; return; }
+  out.textContent = L.testing;
+  try {
+    const r = await tfetch(`${base}/search?q=hello&debug=1`, {}, 20000);
+    const j = await r.json();
+    if (!j || !Array.isArray(j.results)){ out.textContent = L.testFail; return; }
+    const d = j.diag || {};
+    const parts = Object.keys(d).map(k => (d[k].count > 0 ? "✓ " : "✗ ") + k + " " + d[k].count + (d[k].count || !d[k].error ? "" : " (" + d[k].error + ")"));
+    out.textContent = L.testOk + " · " + j.results.length + (parts.length ? " · " + parts.join(" · ") : "");
+  } catch(e){ out.textContent = L.testFail; }
+};
+/* Freie Quellen einzeln testen: zeigt, welche der Browser durchlässt */
+$("btnDiag").onclick = async () => {
+  const out = $("diagOut"); out.textContent = t().testing;
+  const tests = [["Wikipedia",()=>freeWiki("test",1)],["DuckDuckGo",()=>freeDDG("katze",1)],["Marginalia",()=>freeMarginalia("test",1)],
+    ["Internet Archive",()=>freeArchive("test",1)],["Reddit",()=>freeReddit("test",1)],["Hacker News",()=>freeHN("test",1,false)],
+    ["Stack Overflow",()=>freeSE("test",1)],["Lemmy",()=>freeLemmy("test",1)],["Openverse",()=>freeOpenverse("test",1)],
+    ["NASA",()=>freeNasa("test",1)],["GDELT (News)",()=>freeGdelt("test",1)],["PeerTube",()=>freeSepia("test",1)]];
+  const lines = await Promise.all(tests.map(async ([n,f]) => {
+    try { const r = await f(); return (r.length ? "✓ " : "○ ") + n + " " + r.length; }
+    catch(e){ return "✗ " + n; }
+  }));
+  out.textContent = lines.join("\n") + "\n\n" + t().diagNote;
+};
 $("rgAmount").value = S.amount; $("rgAmount").oninput = e => { S.amount = +e.target.value; save(); initFx(); };
 $("rgDim").value = S.dim;       $("rgDim").oninput  = e => { S.dim = +e.target.value; save(); applyLook(); };
 $("rgBlur").value = S.blur;     $("rgBlur").oninput = e => { S.blur = +e.target.value; save(); applyLook(); };
@@ -888,7 +1597,7 @@ $("rgBlur").value = S.blur;     $("rgBlur").oninput = e => { S.blur = +e.target.
 $("btnUpload").onclick = () => $("file").click();
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { await idb.set("wall", {blob:f, type:f.type}); S.wall = "custom"; save(); applyWall(); }
+  try { await idb.set("wall", {blob:f, type:f.type}); S.wall = "custom"; save(); applyWall(true); }
   catch(err){ alert("Konnte die Datei nicht speichern: " + err.message); }
   e.target.value = "";
 };
@@ -896,21 +1605,105 @@ $("inUrl").value = S.wall === "url" ? S.url : "";
 $("inUrl").addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   const u = e.target.value.trim(); if (!u) return;
-  S.wall = "url"; S.url = u; save(); applyWall();
+  S.wall = "url"; S.url = u; save(); applyWall(true);
 });
 $("btnReset").onclick = async () => {
   try { localStorage.removeItem("startpage"); await idb.del("wall"); } catch(e){}
   location.href = location.pathname;
 };
 
-buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx();
-const sp = new URLSearchParams(location.search);
-const initial = sp.get("q");
+/* Aktuelles Aussehen als "defaults" für config.json kopieren (bleibt dann überall gleich) */
+$("btnCopyCfg").onclick = async () => {
+  const keys = ["lang","h12","sec","greet","wall","fx","amount","dim","blur","sugg","know","ddg","font","clock"];
+  const d = {}; keys.forEach(k => { d[k] = S[k]; });
+  if (S.wall === "url") d.url = S.url; else if (S.wall === "custom") d.wall = "dusk";
+  const text = JSON.stringify(d, null, 2);
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(_){} ta.remove();
+  }
+  const b = $("btnCopyCfg"); b.textContent = t().copied;
+  setTimeout(() => { b.textContent = t().copyCfg; }, 2400);
+};
+
+/* ====== Klick auf die kleine Uhr oben = zurück zur Startseite ====== */
+const clockEl = $("clock");
+function goHome(){
+  if (!showingResults && !compact && !q.value) return;
+  q.value = ""; q.dispatchEvent(new Event("input")); q.blur();
+  if (!isTouch) q.focus();
+}
+clockEl.addEventListener("click", () => { if (!editing && compact) goHome(); });
+clockEl.addEventListener("contextmenu", e => e.preventDefault());
+
+/* ====== Uhr-Editor (lange drücken, wie bei Xiaomi) ======
+   Uhr HOLD_MS gedrückt halten → Hintergrund läuft in Zeitlupe, Begrüßung/Suche/Zahnrad werden grau und kleiner.
+   Dann auf die Uhr tippen → Regler. Tippen in den Hintergrund → fertig, alles ist gespeichert. */
+const HOLD_MS = 5000;
+document.documentElement.style.setProperty("--hold", HOLD_MS + "ms");
+let holdT = 0, hx = 0, hy = 0, editing = false, sheetOpen = false, justEntered = false;
+
+function setSheet(on){
+  sheetOpen = on; document.body.classList.toggle("sheet", on);
+  $("cedit").setAttribute("aria-hidden", String(!on));
+}
+function enterEdit(fromHold){
+  if (editing) return;
+  if (panelOpen) setPanel(false);
+  goHome();
+  editing = true; justEntered = !!fromHold;
+  document.body.classList.add("editing");
+  setSlow(true);
+  try { navigator.vibrate && navigator.vibrate(40); } catch(e){}
+  if (fromHold) addEventListener("pointerup", () => setTimeout(() => { justEntered = false; }, 80), {once:true});
+}
+function exitEdit(){
+  if (!editing) return;
+  editing = false; setSheet(false);
+  document.body.classList.remove("editing");
+  setSlow(false); save();
+}
+const cancelHold = () => { clearTimeout(holdT); holdT = 0; clockEl.classList.remove("holding"); };
+clockEl.addEventListener("pointerdown", e => {
+  if (editing || (e.button && e.button !== 0)) return;
+  hx = e.clientX; hy = e.clientY;
+  clockEl.classList.add("holding");
+  clearTimeout(holdT);
+  holdT = setTimeout(() => { holdT = 0; clockEl.classList.remove("holding"); enterEdit(true); }, HOLD_MS);
+});
+clockEl.addEventListener("pointermove", e => { if (holdT && Math.hypot(e.clientX - hx, e.clientY - hy) > 14) cancelHold(); });
+["pointerup","pointercancel","pointerleave"].forEach(ev => clockEl.addEventListener(ev, cancelHold));
+
+document.addEventListener("click", e => {
+  if (!editing) return;
+  if (justEntered){ justEntered = false; e.stopPropagation(); return; }
+  if ($("cedit").contains(e.target)) return;
+  e.stopPropagation();
+  if (clockEl.contains(e.target)) setSheet(!sheetOpen); else exitEdit();
+}, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && editing){ e.stopImmediatePropagation(); exitEdit(); } }, true);
+
+[["rgSz","sz"],["rgW","w"],["rgWd","wd"],["rgLs","ls"]].forEach(([id,k]) => {
+  $(id).oninput = e => { S.clock[k] = +e.target.value; applyClock(); save(); };
+});
+$("ceReset").onclick = () => { S.clock = {...CLOCK_DEF}; S.font = "fraunces"; applyClock(); applyFont(); save(); };
+$("ceOk").onclick = $("ceDone").onclick = () => exitEdit();
+$("btnEditClock").onclick = () => { enterEdit(false); setSheet(true); };
+
+buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx(); loadConfig();
+if (CFG.discord) $("btnDiscord").href = CFG.discord;
+setTimeout(() => document.body.classList.remove("intro"), 2400);
+const _params = new URLSearchParams(location.search);
+const initial = _params.get("q");
+/* Als Standard-Suchmaschine im Browser: ?q=… wird direkt weitergeleitet */
+if (initial && initial.trim() && engineUrl(initial.trim())){ location.replace(engineUrl(initial.trim())); }
+const initialCat = _params.get("cat") || "general";
 if (initial && initial.trim()){
+  activeCat = CATS.some(c => c.id === initialCat) ? initialCat : "general";
   document.body.classList.add("compact"); compact = true;
-  const c = sp.get("c") || "general";
-  try { history.replaceState({q:initial.trim(),cat:c}, "", location.href); } catch(e){}
-  run(initial.trim(), false, c);
+  try { history.replaceState({q:initial.trim(), cat:activeCat}, "", location.href); } catch(e){}
+  run(initial.trim(), false);
 }
 })();
 </script>
