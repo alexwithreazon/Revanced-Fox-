@@ -18,11 +18,11 @@
   --ease:cubic-bezier(.2,.85,.25,1.04);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#0b0d14;color:#fff;font-family:var(--sans)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0d14;color:#fff;font-family:var(--sans)}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 
-#wall{position:fixed;inset:0;background-size:cover;background-position:center;
+#wall{position:fixed;inset:-90px;background-size:cover;background-position:center;
   transform:translate3d(0,var(--py,0px),0) scale(var(--sc,1.06));transition:filter .4s,transform .25s linear;will-change:transform}
 #wall.blurred{--sc:1.12}
 #media{position:absolute;inset:0;overflow:hidden}
@@ -60,6 +60,8 @@ body.showres #veil{opacity:1}
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
 .glass.dark{background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04)),rgba(28,32,50,.38)}
+#panel::before,#cedit::before{display:none}
+#panel,#cedit{overscroll-behavior:contain;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 22px rgba(255,255,255,.07),0 12px 40px rgba(0,0,0,.25)}
 
 header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
   padding:calc(20px + env(safe-area-inset-top)) 22px 0;z-index:7;pointer-events:none}
@@ -243,7 +245,7 @@ body.showres #results{opacity:1;visibility:visible}
 .btn:hover{background:rgba(255,255,255,.24)}
 .btn.warn{color:#ffb4ac}
 .about{font-size:14px;line-height:1.6;opacity:.88}
-a.btn{display:block;text-align:center;text-decoration:none}
+a.btn{display:block;text-align:center;text-decoration:none;color:#fff}
 .btn.discord{background:linear-gradient(135deg,rgba(88,101,242,.7),rgba(88,101,242,.3));border-color:rgba(160,170,255,.5);font-weight:600}
 .btn.discord:hover{background:linear-gradient(135deg,rgba(88,101,242,.9),rgba(88,101,242,.45))}
 body.panel-open #gear{transform:rotate(90deg)}
@@ -256,6 +258,22 @@ body.compact #info,body.showres #info{opacity:0}
 input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);outline:0}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+
+/* ===== Beta / Wetter / Mix ===== */
+.beta{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);opacity:1}
+.fbmark .beta{font-size:9px;margin-left:0}
+#wx{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:22px;max-width:min(300px,calc(100vw - 36px));
+  opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .4s,transform .5s var(--ease),visibility .4s;pointer-events:none;text-align:left}
+#wx.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+body.compact #wx,body.showres #wx,body.editing #wx{opacity:0;visibility:hidden;pointer-events:none}
+#wx .wi{font-size:30px;line-height:1}
+#wx .wt{font-size:22px;font-weight:700;line-height:1.1}
+#wx .wd{font-size:12.5px;opacity:.8;line-height:1.4}
+#wx .wd b{font-weight:600}
+.mixrow{display:none;align-items:center;gap:10px;margin-top:12px}
+.mixrow.show{display:flex}
+.mixrow input[type=color]{width:42px;height:34px;flex:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.mixrow input[type=range]{flex:1;width:auto;min-width:0}
 
 /* ===== Animationen ===== */
 @keyframes rise{from{translate:0 26px;opacity:0;filter:blur(10px)}}
@@ -357,6 +375,7 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
 </button>
 
 <div id="ehint" class="glass dark" role="status"></div>
+<div id="wx" class="glass dark" aria-live="polite"></div>
 <section id="cedit" class="glass dark" role="dialog" aria-hidden="true">
   <div class="ph"><div class="t" id="ceTitle"></div><button class="x" id="ceDone" type="button" aria-label="OK">✓</button></div>
   <label class="sl"><span data-i="cSize"></span><input type="range" id="rgSz" min="50" max="150" step="1"><output id="ovSz"></output></label>
@@ -387,11 +406,13 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
   <button class="btn" id="btnEditClock" type="button" data-i="editClock"></button>
   <p class="hint" data-i="holdTip"></p>
 
-  <div class="sec-t">FireBrave</div>
+  <div class="sec-t">FireBrave <span class="beta" data-i="beta"></span></div>
   <div class="row"><span data-i="sugg"></span><label class="sw"><input type="checkbox" id="cbSugg"><i></i></label></div>
   <div class="row"><span data-i="know"></span><label class="sw"><input type="checkbox" id="cbKnow"><i></i></label></div>
   <div class="row"><span data-i="ddgToggle"></span><label class="sw"><input type="checkbox" id="cbDdg"><i></i></label></div>
   <p class="hint" data-i="ddgHint"></p>
+  <div class="row"><span data-i="histToggle"></span><label class="sw"><input type="checkbox" id="cbHist"><i></i></label></div>
+  <button class="btn" id="btnHistClear" type="button" data-i="histClear"></button>
   <input id="inInst" type="text" inputmode="url" autocapitalize="off" spellcheck="false">
   <p class="hint" data-i="instHint"></p>
   <button class="btn" id="btnTest" type="button" data-i="testBtn"></button>
@@ -405,9 +426,16 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
 
   <div class="sec-t" data-i="wall"></div>
   <div id="walls"></div>
+  <div class="mixrow" id="mixRow"><input type="color" id="mixA" aria-label="Color 1"><input type="color" id="mixB" aria-label="Color 2"><input type="color" id="mixC" aria-label="Color 3"><input type="range" id="rgAng" min="0" max="360" aria-label="Angle"></div>
   <button class="btn" id="btnUpload"></button>
   <input type="file" id="file" accept="image/*,video/*" hidden>
   <input id="inUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false">
+
+  <div class="sec-t" data-i="weather"></div>
+  <div class="row"><span data-i="wxToggle"></span><label class="sw"><input type="checkbox" id="cbWx"><i></i></label></div>
+  <div class="row"><span data-i="wxTemp"></span><div class="seg" id="segTemp"></div></div>
+  <div class="row"><span data-i="wxWind"></span><div class="seg" id="segWind"></div></div>
+  <p class="hint" data-i="wxHint"></p>
 
   <div class="sec-t" data-i="fx"></div>
   <div class="seg" id="segFx"></div>
@@ -416,6 +444,16 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
   <div class="sec-t" data-i="look"></div>
   <div class="row"><span data-i="dim"></span><input type="range" id="rgDim" min="0" max="80"></div>
   <div class="row"><span data-i="blur"></span><input type="range" id="rgBlur" min="0" max="24"></div>
+
+  <div class="sec-t" data-i="backup"></div>
+  <button class="btn" id="btnBackup" type="button" data-i="backupBtn"></button>
+  <button class="btn" id="btnRestore" type="button" data-i="restoreBtn"></button>
+  <input type="file" id="fileRestore" accept="application/json,.json" hidden>
+  <p class="hint" id="backupOut" data-i="backupHint"></p>
+
+  <div class="sec-t"><span data-i="account"></span> <span class="beta" data-i="beta"></span></div>
+  <button class="btn" id="btnLogin" type="button" data-i="loginBtn"></button>
+  <p class="hint" id="loginOut" data-i="loginHint"></p>
 
   <div class="sec-t" data-i="about"></div>
   <p class="about" data-i="info"></p>
@@ -440,7 +478,7 @@ const T = {
       ddgHint:"Free, tracker-free supplementary answers (definitions, calculator).",
       instPh:"Search server URL (your FireBrave Worker)",
       instHint:"Enter the address of your free FireBrave Worker (file firebrave-worker.js) to get Google-style results from the whole web – forums, news on every topic, images and videos. Without it FireBrave uses free, tracker-free sources (Wikipedia, Marginalia, Reddit, Hacker News, Stack Exchange, Openverse, NASA and more).",
-      testBtn:"Test search server",diagBtn:"Test free sources",engine:"Search engine",ownView:"FireBrave view (free sources)",diagNote:"✓ works · ○ reachable but nothing found · ✗ blocked by the browser or unreachable",testing:"Testing …",testNone:"No search server entered yet.",testFail:"Not reachable – please check the address.",testOk:"Connected",
+      testBtn:"Test search server",diagBtn:"Test free sources",engine:"Search engine",ownView:"FireBrave (Beta) – free sources",diagNote:"✓ works · ○ reachable but nothing found · ✗ blocked by the browser or unreachable",testing:"Testing …",testNone:"No search server entered yet.",testFail:"Not reachable – please check the address.",testOk:"Connected",
       wall:"Wallpaper",upload:"Your own image, GIF or video …",url:"…or paste image/video URL + Enter",fx:"Effect",amount:"Amount",
       look:"Appearance",dim:"Dim",blur:"Blur",reset:"Reset everything",search:"Search with FireBrave",namePh:"Optional",
       fxn:{none:"Off",snow:"Snow",rain:"Rain",stars:"Stars",fireflies:"Fireflies"},
@@ -455,7 +493,14 @@ const T = {
       editClock:"Customize clock",editHint:"Tap the clock to adjust · tap the background to save",done:"Done",
       cSize:"Size",cWeight:"Weight",cWidth:"Length",cSpace:"Spacing",cFont:"Font",cReset:"Reset",
       holdTip:"Or hold the clock for 5 seconds.",
-      copyCfg:"Copy current look as default",copyHint:"Paste it into config.json as the value of “defaults” – then FireBrave looks the same everywhere, even if the browser clears its data.",copied:"Copied! Now paste it into config.json."},
+      copyCfg:"Copy current look as default",copyHint:"Paste it into config.json as the value of “defaults” – then FireBrave looks the same everywhere, even if the browser clears its data.",copied:"Copied! Now paste it into config.json.",
+      beta:"Beta",histToggle:"Remember my searches (this device only)",histClear:"Clear search history",histCleared:"Search history cleared",
+      weather:"Weather",wxToggle:"Live weather",wxTemp:"Temperature",wxWind:"Wind speed",
+      wxHint:"Shows the weather at your location in the bottom left. Your browser asks for permission first. Rounded coordinates are sent to Open-Meteo (weather) and BigDataCloud (place name) – nothing is stored on a server.",
+      wxLoading:"Loading weather …",wxDenied:"Location not allowed – enable it in your browser.",wxErr:"Weather unavailable right now.",
+      wxc:{clear:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",showers:"Showers",thunder:"Thunderstorm"},
+      backup:"Backup",backupBtn:"Save backup (.json)",restoreBtn:"Restore backup …",backupHint:"Saves your settings, search history and your own wallpaper as a .json file – load it on a new device to get everything back.",backupOk:"Backup saved.",restoreOk:"Backup restored – reloading …",restoreBad:"This file is not a valid backup.",
+      account:"Account",loginBtn:"Sign in with Google",loginHint:"Syncing your search list across all signed-in devices is still in development – sign-in is not active yet.",loginSoon:"Coming soon – still in development."},
   de:{settings:"Einstellungen",general:"Allgemein",name:"Dein Name",lang:"Sprache",greet:"Begrüßung",h12:"12-Stunden-Format",sec:"Sekunden",
       clockfont:"Uhr-Schriftart",
       info:"FireBrave bleibt trackerfrei, ohne Werbung und ohne Gebühr – einfach nur frei surfen.",
@@ -465,7 +510,7 @@ const T = {
       ddgHint:"Kostenlose, trackerfreie Zusatz-Antworten (Definitionen, Taschenrechner).",
       instPh:"Such-Server-URL (dein FireBrave-Worker)",
       instHint:"Trag hier die Adresse deines kostenlosen FireBrave-Workers (Datei firebrave-worker.js) ein, um Google-artige Ergebnisse aus dem ganzen Web zu bekommen – inkl. Foren, News zu allen Themen, Bildern und Videos. Ohne Worker nutzt FireBrave kostenlose, trackerfreie Quellen (Wikipedia, Marginalia, Reddit, Hacker News, Stack Exchange, Openverse, NASA u. a.).",
-      testBtn:"Such-Server testen",diagBtn:"Freie Quellen testen",engine:"Suchmaschine",ownView:"FireBrave-Ansicht (freie Quellen)",diagNote:"✓ funktioniert · ○ erreichbar, aber nichts gefunden · ✗ vom Browser blockiert oder nicht erreichbar",testing:"Teste …",testNone:"Noch kein Such-Server eingetragen.",testFail:"Nicht erreichbar – bitte Adresse prüfen.",testOk:"Verbunden",
+      testBtn:"Such-Server testen",diagBtn:"Freie Quellen testen",engine:"Suchmaschine",ownView:"FireBrave (Beta) – freie Quellen",diagNote:"✓ funktioniert · ○ erreichbar, aber nichts gefunden · ✗ vom Browser blockiert oder nicht erreichbar",testing:"Teste …",testNone:"Noch kein Such-Server eingetragen.",testFail:"Nicht erreichbar – bitte Adresse prüfen.",testOk:"Verbunden",
       wall:"Hintergrund",upload:"Eigenes Bild, GIF oder Video …",url:"…oder Bild-/Video-URL einfügen und Enter drücken",fx:"Effekt",amount:"Menge",
       look:"Darstellung",dim:"Abdunkeln",blur:"Weichzeichnen",reset:"Alles zurücksetzen",search:"Mit FireBrave suchen",namePh:"Optional",
       fxn:{none:"Aus",snow:"Schnee",rain:"Regen",stars:"Sterne",fireflies:"Glühwürmchen"},
@@ -480,7 +525,14 @@ const T = {
       editClock:"Uhr anpassen",editHint:"Tippe auf die Uhr zum Anpassen · tippe in den Hintergrund zum Speichern",done:"Fertig",
       cSize:"Größe",cWeight:"Dicke",cWidth:"Länge",cSpace:"Abstand",cFont:"Schrift",cReset:"Zurücksetzen",
       holdTip:"Oder halte die Uhr 5 Sekunden gedrückt.",
-      copyCfg:"Aussehen als Standard kopieren",copyHint:"Füge es in der config.json als Wert von „defaults“ ein – dann sieht FireBrave überall gleich aus, auch wenn der Browser seine Daten löscht.",copied:"Kopiert! Jetzt in config.json einfügen."},
+      copyCfg:"Aussehen als Standard kopieren",copyHint:"Füge es in der config.json als Wert von „defaults“ ein – dann sieht FireBrave überall gleich aus, auch wenn der Browser seine Daten löscht.",copied:"Kopiert! Jetzt in config.json einfügen.",
+      beta:"Beta",histToggle:"Meine Suchen merken (nur auf diesem Gerät)",histClear:"Suchverlauf löschen",histCleared:"Suchverlauf gelöscht",
+      weather:"Wetter",wxToggle:"Live-Wetter",wxTemp:"Temperatur",wxWind:"Windgeschwindigkeit",
+      wxHint:"Zeigt unten links das Wetter an deinem Standort. Der Browser fragt zuerst nach Erlaubnis. Gerundete Koordinaten gehen an Open-Meteo (Wetter) und BigDataCloud (Ortsname) – auf keinem Server wird etwas gespeichert.",
+      wxLoading:"Wetter lädt …",wxDenied:"Standort nicht erlaubt – bitte im Browser freigeben.",wxErr:"Wetter gerade nicht verfügbar.",
+      wxc:{clear:"Klar",partly:"Teils bewölkt",cloud:"Bewölkt",fog:"Nebel",drizzle:"Nieselregen",rain:"Regen",snow:"Schnee",showers:"Schauer",thunder:"Gewitter"},
+      backup:"Sicherung",backupBtn:"Sicherung speichern (.json)",restoreBtn:"Sicherung laden …",backupHint:"Speichert Einstellungen, Suchverlauf und dein eigenes Hintergrundbild als .json-Datei – lade sie auf einem neuen Gerät, um alles zurückzubekommen.",backupOk:"Sicherung gespeichert.",restoreOk:"Sicherung geladen – lädt neu …",restoreBad:"Das ist keine gültige Sicherung.",
+      account:"Konto",loginBtn:"Mit Google anmelden",loginHint:"Die Synchronisierung deiner Suchliste auf allen angemeldeten Geräten ist noch in Entwicklung – die Anmeldung ist noch nicht aktiv.",loginSoon:"Bald verfügbar – noch in Entwicklung."},
   es:{settings:"Ajustes",general:"General",name:"Tu nombre",lang:"Idioma",greet:"Saludo",h12:"Formato de 12 horas",sec:"Segundos",clockfont:"Fuente del reloj",
       info:"FireBrave se mantiene sin rastreadores, sin publicidad y gratis: simplemente navega libremente.",
       about:"Acerca de FireBrave",community:"Comunidad",discord:"Unirse a Discord",discordHint:"Opiniones, ideas y novedades de FireBrave: ¡únete a nuestro Discord!",
@@ -588,8 +640,15 @@ const WALLS = [
   {id:"ocean",    n:"Ocean",    css:"linear-gradient(160deg,#0f3d5e 0%,#1a7a8c 50%,#7fd6c2 100%)"},
   {id:"forest",   n:"Forest",   css:"radial-gradient(110% 100% at 30% 10%,#4f8a64 0%,#254d3a 55%,#0e231a 100%)"},
   {id:"rose",     n:"Rosé",     css:"radial-gradient(110% 100% at 70% 10%,#ffd9e2 0%,#e79ab4 45%,#8b5a86 100%)"},
-  {id:"graphite", n:"Graphite", css:"radial-gradient(120% 100% at 50% 0%,#4a4d57 0%,#23252c 60%,#0c0d10 100%)"}
+  {id:"graphite", n:"Graphite", css:"radial-gradient(120% 100% at 50% 0%,#4a4d57 0%,#23252c 60%,#0c0d10 100%)"},
+  {id:"titanium", n:"Titanium", css:"linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,.12) 48%,rgba(255,255,255,0) 70%,rgba(255,255,255,.16) 100%),linear-gradient(160deg,#9b9ea4 0%,#70737a 45%,#4a4d53 100%)"},
+  {id:"lunar",    n:"Lunar Vibes", css:"radial-gradient(circle 1.6vmin at 71.5% 24.5%,rgba(120,126,165,.4),transparent),radial-gradient(circle 2.2vmin at 77% 28.5%,rgba(120,126,165,.3),transparent),radial-gradient(circle 9vmin at 74% 26%,#fdfdff 0,#e6e9f8 58%,rgba(205,211,243,.55) 78%,transparent 100%),radial-gradient(circle 30vmin at 74% 26%,rgba(150,162,235,.38),transparent),radial-gradient(120% 100% at 30% 100%,#2c3664 0%,#141a39 50%,#070a1a 100%)"},
+  {id:"sand",     n:"Wavy Sand", css:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ecd3a0'/%3E%3Cstop offset='1' stop-color='%23c79a5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270 V800 H0Z' fill='%23e3c185' opacity='.75'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380 V800 H0Z' fill='%23d9b273' opacity='.8'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490 V800 H0Z' fill='%23cfa263' opacity='.85'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600 V800 H0Z' fill='%23c39455' opacity='.9'/%3E%3Cpath d='M0 690 C200 640 440 750 680 700 S1040 660 1200 710 V800 H0Z' fill='%23b88a4d'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270' fill='none' stroke='%23fff3d6' stroke-opacity='.55' stroke-width='3'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380' fill='none' stroke='%23fff3d6' stroke-opacity='.45' stroke-width='3'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490' fill='none' stroke='%23fff3d6' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600' fill='none' stroke='%23fff3d6' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E") center/cover no-repeat`},
+  {id:"mix",      n:"Mix", css:""}
 ];
+const hex6 = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#888888";
+const mixCss = () => `linear-gradient(${(+S.mix.ang || 0)}deg,${hex6(S.mix.a)},${hex6(S.mix.b)},${hex6(S.mix.c)})`;
+const wallCss = w => w.id === "mix" ? mixCss() : w.css;
 const FX = ["none","snow","rain","stars","fireflies"];
 
 /* 6 Uhr-Schriftarten (cs = Größenfaktor für breite Schriften, opsz = Fraunces-Optik) */
@@ -613,16 +672,19 @@ const CATS = [
 const catLabel = id => ({ general:t().catAll, images:t().catImg, news:t().catNews, videos:t().catVid, forums:t().catForum }[id]);
 
 const DEF = {name:"",lang:"de",engine:"ddg",h12:false,sec:false,greet:true,wall:"dusk",url:"",fx:"snow",amount:45,dim:0,blur:0,instance:"",sugg:true,know:true,ddg:true,font:"fraunces",
-  clock:{sz:100,w:700,wd:100,ls:0}};
+  clock:{sz:100,w:700,wd:100,ls:0},
+  hist:true, mix:{a:"#4d587a",b:"#b06bff",c:"#2ee6c4",ang:135}, wx:{on:false,unit:"c",wind:"kmh"}};
 const CLOCK_DEF = DEF.clock;
 let S = {...DEF};
 let hadSaved = false, CFG = {};
 try { const raw = localStorage.getItem("startpage"); hadSaved = !!raw; if (raw) Object.assign(S, JSON.parse(raw)); } catch(e){}
 try { CFG = JSON.parse(localStorage.getItem("startpage_cfg") || "{}") || {}; } catch(e){}
 const mergeClock = c => ({...CLOCK_DEF, ...(c && typeof c === "object" ? c : {})});
+const mergeObj = (d, c) => ({...d, ...(c && typeof c === "object" && !Array.isArray(c) ? c : {})});
+const fixS = () => { S.clock = mergeClock(S.clock); S.mix = mergeObj(DEF.mix, S.mix); S.wx = mergeObj(DEF.wx, S.wx); };
 /* Die zuletzt geladene config.json liefert die Startwerte, solange man selbst noch nichts verstellt hat */
 if (!hadSaved && CFG.defaults && typeof CFG.defaults === "object") Object.assign(S, CFG.defaults);
-S.clock = mergeClock(S.clock);
+fixS();
 const save = () => { try { localStorage.setItem("startpage", JSON.stringify(S)); hadSaved = true; } catch(e){} };
 /* Den Browser bitten, die Einstellungen dauerhaft zu behalten */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
@@ -650,7 +712,7 @@ async function loadConfig(){
     try { localStorage.setItem("startpage_cfg", JSON.stringify(j)); } catch(e){}
     if (j.discord) $("btnDiscord").href = j.discord;
     if (!hadSaved && j.defaults && typeof j.defaults === "object"){
-      Object.assign(S, j.defaults); S.clock = mergeClock(S.clock);
+      Object.assign(S, j.defaults); fixS();
       buildUI(); tick(); applyWall(); applyLook(); applyFx(); applyClock();
     }
     if (!hadServer && inst() && showingResults && cur) run(cur.q, false);
@@ -660,12 +722,15 @@ const $ = id => document.getElementById(id);
 const TT = {};
 const t = () => TT[S.lang] || (TT[S.lang] = (() => {
   const o = T[S.lang] || {};
-  return {...T.en, ...o, fxn:{...T.en.fxn, ...(o.fxn || {})}};
+  return {...T.en, ...o, fxn:{...T.en.fxn, ...(o.fxn || {})}, wxc:{...T.en.wxc, ...(o.wxc || {})}};
 })());
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 /* Suchmaschinen: Enter schickt die Suche direkt dorthin – läuft immer, lokal, ohne Server */
 const ENGINES = {ddg:["DuckDuckGo","https://duckduckgo.com/?q="],brave:["Brave Search","https://search.brave.com/search?q="],
   startpage:["Startpage","https://www.startpage.com/sp/search?query="],mojeek:["Mojeek","https://www.mojeek.com/search?q="]};
+const SW = {de:"Mit {e} suchen",en:"Search with {e}",es:"Buscar con {e}",fr:"Rechercher avec {e}",it:"Cerca con {e}",pt:"Pesquisar com {e}",nl:"Zoeken met {e}",pl:"Szukaj z {e}",tr:"{e} ile ara",ru:"Искать в {e}"};
+const engineName = () => ENGINES[S.engine] ? ENGINES[S.engine][0] : "FireBrave (Beta)";
+const applyPlaceholder = () => { $("q").placeholder = (SW[S.lang] || SW.en).replace("{e}", engineName()); };
 const engineUrl = v => (ENGINES[S.engine] || [0,0])[1] ? ENGINES[S.engine][1] + encodeURIComponent(v) : "";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FOPT = {credentials:"omit", referrerPolicy:"no-referrer"};
@@ -786,10 +851,11 @@ async function applyWall(fade){
     showMedia(S.url, isVideo(S.url));
   } else {
     const w = WALLS.find(x => x.id === S.wall) || WALLS[0];
-    if (w.aurora) wall.classList.add("aurora"); else wall.style.background = w.css;
+    if (w.aurora) wall.classList.add("aurora"); else wall.style.background = wallCss(w);
   }
   wall.style.filter = S.blur ? `blur(${S.blur}px)` : "";
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
+  $("mixRow").classList.toggle("show", S.wall === "mix");
   if (fade && wall.animate && !REDUCE) wall.animate([{opacity:0},{opacity:1}], {duration:700, easing:"ease-out"});
   if (slow) setSlow(true);
 }
@@ -801,6 +867,11 @@ function applyLook(){
 
 const cv = $("fx"), cx = cv.getContext("2d");
 let W, H, P = [], raf = 0, lastTs = 0, tt = 0;
+let mx = -9999, my = -9999;
+addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, {passive:true});
+["pointerup","pointercancel"].forEach(ev => addEventListener(ev, e => { if (e.pointerType === "touch"){ mx = my = -9999; } }));
+document.documentElement.addEventListener("pointerleave", () => { mx = my = -9999; });
+addEventListener("blur", () => { mx = my = -9999; });
 const rnd = (a,b) => a + Math.random()*(b-a);
 function fit(){
   const dpr = Math.min(devicePixelRatio||1, 2);
@@ -830,6 +901,8 @@ function frame(ts){
     cx.fillStyle="#fff";
     for (const p of P){
       p.ph+=p.sp*3*k; p.x+=(Math.sin(p.ph)*.4+p.vx)*k; p.y+=p.vy*k;
+      { const dx = p.x - mx, dy = p.y - my, d2 = dx*dx + dy*dy;
+        if (d2 < 16900 && d2 > .25){ const d = Math.sqrt(d2), f = (1 - d/130) * 9 * k; p.x += dx/d*f; p.y += dy/d*f*.8; } }
       if (p.y>H+6){p.y=-6;p.x=rnd(0,W)} if (p.x>W+6)p.x=-6; if (p.x<-6)p.x=W+6;
       cx.globalAlpha=p.a; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
     }
@@ -887,12 +960,15 @@ function setCompact(on){
   flip(() => document.body.classList.toggle("compact", on));
 }
 
-let sCtl, sTimer, sItems = [], sIdx = -1, typed = "";
+let sCtl, sTimer, sItems = [], sKinds = [], sIdx = -1, typed = "";
 const SEARCH_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const wl = () => /^[a-z]{2}$/.test(S.lang) ? S.lang : "en";
 function hideSugg(){ sg.classList.remove("open"); sIdx = -1; }
+const HIST_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function suggest(v){
   if (!S.sugg) return;
+  const local = histSuggest(v);
+  if (local.length){ sItems = local; sKinds = local.map(() => "h"); renderSugg(); }
   clearTimeout(sTimer);
   sTimer = setTimeout(async () => {
     if (sCtl) sCtl.abort(); sCtl = new AbortController();
@@ -900,7 +976,9 @@ function suggest(v){
       const r = await fetch(`https://${wl()}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(v)}&limit=6&namespace=0&format=json&origin=*`,{signal:sCtl.signal,credentials:"omit",referrerPolicy:"no-referrer"});
       const j = await r.json();
       if (q.value.trim() !== v && sIdx < 0) return;
-      sItems = j[1] || []; renderSugg();
+      const wk = (j[1] || []).filter(x => !local.some(l => l.toLowerCase() === x.toLowerCase()));
+      sItems = [...local, ...wk].slice(0, 7); sKinds = [...local.map(() => "h"), ...wk.map(() => "w")].slice(0, 7);
+      renderSugg();
     } catch(e){}
   }, 160);
 }
@@ -909,9 +987,9 @@ function renderSugg(){
   if (!sItems.length || document.activeElement !== q){ sg.classList.remove("open"); return; }
   sItems.forEach((txt, i) => {
     const b = el("button"); b.type = "button"; b.setAttribute("role","option"); b.style.setProperty("--i", i);
-    const ic = el("span"); ic.innerHTML = SEARCH_ICO; ic.style.display = "grid";
+    const ic = el("span"); ic.innerHTML = sKinds[i] === "h" ? HIST_ICO : SEARCH_ICO; ic.style.display = "grid";
     b.append(ic, document.createTextNode(txt));
-    b.onclick = () => { const eu = engineUrl(txt); if (eu) location.href = eu; else run(txt); };
+    b.onclick = () => { addHist(txt); const eu = engineUrl(txt); if (eu) location.href = eu; else run(txt); };
     sg.appendChild(b);
   });
   sg.classList.add("open");
@@ -949,6 +1027,7 @@ sf.addEventListener("submit", e => {
   const v = q.value.trim(); if (!v) return;
   const looksLikeUrl = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(v);
   if (looksLikeUrl){ location.href = /^https?:\/\//i.test(v) ? v : "https://" + v; return; }
+  addHist(v);
   const eu = engineUrl(v); if (eu){ location.href = eu; return; }
   run(v);
 });
@@ -1028,7 +1107,7 @@ async function run(qs, push = true){
   resEl.scrollTop = 0; mkIO(); box.innerHTML = "";
 
   const head = el("div","rhead");
-  const mark = el("div","fbmark"); mark.innerHTML = FLAME; mark.append(document.createTextNode("FireBrave"));
+  const mark = el("div","fbmark"); mark.innerHTML = FLAME; mark.append(document.createTextNode("FireBrave"), el("span","beta",t().beta));
   const meta = el("div","rmeta", `${t().resFor} „${qs}“`);
   head.append(mark, meta);
 
@@ -1509,7 +1588,7 @@ document.addEventListener("pointerdown", e => { if (panelOpen && !panel.contains
 function buildUI(){
   const L = t();
   document.querySelectorAll("[data-i]").forEach(n => { if (L[n.dataset.i] != null) n.textContent = L[n.dataset.i]; });
-  $("inName").placeholder = L.namePh; q.placeholder = L.search; $("inInst").placeholder = L.instPh;
+  $("inName").placeholder = L.namePh; applyPlaceholder(); $("inInst").placeholder = L.instPh;
   $("btnUpload").textContent = L.upload; $("inUrl").placeholder = L.url; $("btnReset").textContent = L.reset;
   $("ceTitle").textContent = L.editClock; $("ehint").textContent = L.editHint;
   document.documentElement.lang = S.lang;
@@ -1536,7 +1615,7 @@ function buildUI(){
   const walls = $("walls"); walls.innerHTML = "";
   WALLS.forEach(w => {
     const b = document.createElement("button"); b.className = "wsw"; b.dataset.id = w.id; b.title = w.n; b.type = "button";
-    b.style.background = w.css; b.innerHTML = `<span>${w.n}</span>`;
+    b.style.background = wallCss(w); b.innerHTML = `<span>${w.n}</span>`;
     b.onclick = () => { S.wall = w.id; save(); applyWall(true); };
     walls.appendChild(b);
   });
@@ -1548,14 +1627,14 @@ function buildUI(){
     seg.appendChild(b);
   });
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
-  buildFonts(); applyFont(); applyClock();
+  buildFonts(); applyFont(); applyClock(); buildWxUI();
 }
 
 $("inName").value = S.name;
 $("inName").oninput = e => { S.name = e.target.value.trim(); save(); tick(); };
-$("selEngine").onchange = e => { S.engine = e.target.value; save(); };
+$("selEngine").onchange = e => { S.engine = e.target.value; save(); applyPlaceholder(); };
 $("selLang").onchange = e => { S.lang = e.target.value; save(); buildUI(); tick(); if (showingResults && cur) run(cur.q, false); };
-[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"],["cbDdg","ddg"]].forEach(([id,k]) => {
+[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"],["cbDdg","ddg"],["cbHist","hist"]].forEach(([id,k]) => {
   $(id).checked = !!S[k]; $(id).onchange = e => { S[k] = e.target.checked; save(); tick(); if (k === "sugg" && !S.sugg) hideSugg(); };
 });
 $("inInst").value = S.instance;
@@ -1608,13 +1687,13 @@ $("inUrl").addEventListener("keydown", e => {
   S.wall = "url"; S.url = u; save(); applyWall(true);
 });
 $("btnReset").onclick = async () => {
-  try { localStorage.removeItem("startpage"); await idb.del("wall"); } catch(e){}
+  try { localStorage.removeItem("startpage"); localStorage.removeItem("startpage_hist"); await idb.del("wall"); } catch(e){}
   location.href = location.pathname;
 };
 
 /* Aktuelles Aussehen als "defaults" für config.json kopieren (bleibt dann überall gleich) */
 $("btnCopyCfg").onclick = async () => {
-  const keys = ["lang","h12","sec","greet","wall","fx","amount","dim","blur","sugg","know","ddg","font","clock"];
+  const keys = ["lang","h12","sec","greet","wall","fx","amount","dim","blur","sugg","know","ddg","font","clock","mix","hist"];
   const d = {}; keys.forEach(k => { d[k] = S[k]; });
   if (S.wall === "url") d.url = S.url; else if (S.wall === "custom") d.wall = "dusk";
   const text = JSON.stringify(d, null, 2);
@@ -1691,7 +1770,173 @@ $("ceReset").onclick = () => { S.clock = {...CLOCK_DEF}; S.font = "fraunces"; ap
 $("ceOk").onclick = $("ceDone").onclick = () => exitEdit();
 $("btnEditClock").onclick = () => { enterEdit(false); setSheet(true); };
 
-buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx(); loadConfig();
+/* ====== Mix-Hintergrund: eigene Farben kombinieren ====== */
+function applyMix(){
+  $("wall").style.background = mixCss();
+  const sw = document.querySelector('.wsw[data-id="mix"]'); if (sw) sw.style.background = mixCss();
+}
+[["mixA","a"],["mixB","b"],["mixC","c"]].forEach(([id,k]) => {
+  $(id).value = hex6(S.mix[k]); $(id).oninput = e => { S.mix[k] = e.target.value; save(); applyMix(); };
+});
+$("rgAng").value = S.mix.ang; $("rgAng").oninput = e => { S.mix.ang = +e.target.value; save(); applyMix(); };
+
+/* ====== Suchverlauf (nur lokal) für intelligente Vorschläge ====== */
+const HK = "startpage_hist";
+let HIST = [];
+const cleanHist = a => (Array.isArray(a) ? a : []).filter(x => x && typeof x.q === "string" && x.q.length < 200).map(x => ({q:x.q, n:Math.max(1,+x.n||1), t:+x.t||0})).slice(0, 60);
+try { HIST = cleanHist(JSON.parse(localStorage.getItem(HK) || "[]")); } catch(e){}
+const saveHist = () => { try { localStorage.setItem(HK, JSON.stringify(HIST)); } catch(e){} };
+function addHist(v){
+  if (!S.hist) return;
+  v = String(v).trim(); if (!v || v.length > 120) return;
+  const k = v.toLowerCase(), h = HIST.find(x => x.q.toLowerCase() === k);
+  if (h){ h.n++; h.t = Date.now(); h.q = v; } else HIST.push({q:v, n:1, t:Date.now()});
+  HIST.sort((a,b) => b.t - a.t); HIST.length = Math.min(HIST.length, 60);
+  saveHist();
+}
+/* Ranking: Präfix-Treffer > Teiltreffer, dazu Häufigkeit und Aktualität */
+function histSuggest(v){
+  const k = v.toLowerCase(), now = Date.now();
+  return HIST.map(h => {
+    const l = h.q.toLowerCase(); if (l === k) return null;
+    const m = l.startsWith(k) ? 2 : l.includes(k) ? 1 : 0; if (!m) return null;
+    return {q:h.q, s: m*2 + Math.log2(h.n + 1) + 2/(1 + (now - h.t)/864e5)};
+  }).filter(Boolean).sort((a,b) => b.s - a.s).slice(0, 3).map(x => x.q);
+}
+$("btnHistClear").onclick = () => {
+  HIST = []; saveHist();
+  const b = $("btnHistClear"); b.textContent = t().histCleared;
+  setTimeout(() => { b.textContent = t().histClear; }, 2000);
+};
+
+/* ====== Sicherung (.json) ====== */
+const toDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+function note(id, msg, key){
+  const o = $(id); o.textContent = msg; clearTimeout(o._t);
+  o._t = setTimeout(() => { o.textContent = t()[key] || ""; }, 3500);
+}
+$("btnBackup").onclick = async () => {
+  try {
+    const data = {app:"revanced-fox", version:2, created:new Date().toISOString(), settings:S, history:HIST};
+    if (S.wall === "custom"){
+      const rec = await idb.get("wall");
+      if (rec && rec.blob) data.wallpaper = {type: rec.type || rec.blob.type, data: await toDataUrl(rec.blob)};
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
+    a.download = "revanced-fox-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    note("backupOut", t().backupOk, "backupHint");
+  } catch(e){ note("backupOut", t().restoreBad, "backupHint"); }
+};
+$("btnRestore").onclick = () => $("fileRestore").click();
+$("fileRestore").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    if (f.size > 120e6) throw 0;
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== "revanced-fox" || !j.settings || typeof j.settings !== "object") throw 0;
+    const s = j.settings, n = {...DEF};
+    const str = v => typeof v === "string" && v.length < 400, bool = v => typeof v === "boolean";
+    const rng = (a,b) => v => Number.isFinite(v) && v >= a && v <= b;
+    const pick = (k, ok) => { if (k in s && ok(s[k])) n[k] = s[k]; };
+    pick("name", v => str(v) && v.length <= 24); pick("lang", v => LANGS.some(l => l[0] === v));
+    pick("engine", v => v === "own" || !!ENGINES[v]);
+    ["h12","sec","greet","sugg","know","ddg","hist"].forEach(k => pick(k, bool));
+    pick("wall", v => v === "custom" || v === "url" || WALLS.some(w => w.id === v));
+    pick("url", v => str(v) && (v === "" || /^https?:\/\//i.test(v)));
+    pick("fx", v => FX.includes(v)); pick("amount", rng(5,100)); pick("dim", rng(0,80)); pick("blur", rng(0,24));
+    pick("instance", str); pick("font", v => FONTS.some(x => x.id === v));
+    const c = s.clock || {}; n.clock = {...CLOCK_DEF};
+    [["sz",50,150],["w",300,900],["wd",60,180],["ls",-8,14]].forEach(([k,a,b]) => { if (rng(a,b)(c[k])) n.clock[k] = c[k]; });
+    const m = s.mix || {}; n.mix = {...DEF.mix};
+    ["a","b","c"].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(m[k])) n.mix[k] = m[k]; }); if (rng(0,360)(m.ang)) n.mix.ang = m.ang;
+    const w = s.wx || {}; n.wx = {...DEF.wx};
+    if (bool(w.on)) n.wx.on = w.on; if (["c","f","k"].includes(w.unit)) n.wx.unit = w.unit; if (["kmh","mph","ms","kn"].includes(w.wind)) n.wx.wind = w.wind;
+    if (n.wall === "custom"){
+      const wp = j.wallpaper;
+      if (wp && typeof wp.data === "string" && /^data:(image|video)\//.test(wp.data)){
+        const blob = await (await fetch(wp.data)).blob(); await idb.set("wall", {blob, type: wp.type || blob.type});
+      } else n.wall = "dusk";
+    }
+    if (Array.isArray(j.history)){ HIST = cleanHist(j.history); saveHist(); }
+    S = n; save();
+    note("backupOut", t().restoreOk, "backupHint");
+    setTimeout(() => { location.href = location.pathname; }, 800);
+  } catch(err){ note("backupOut", t().restoreBad, "backupHint"); }
+};
+
+/* ====== Anmeldung (Beta) – noch in Entwicklung, bewusst ohne Funktion ====== */
+$("btnLogin").onclick = () => note("loginOut", t().loginSoon, "loginHint");
+
+/* ====== Live-Wetter (Open-Meteo, nur nach Erlaubnis des Browsers) ====== */
+const WXI = {clear:"☀️", partly:"⛅", cloud:"☁️", fog:"🌫️", drizzle:"🌦️", rain:"🌧️", snow:"❄️", showers:"🌦️", thunder:"⛈️"};
+const wxKind = c => c === 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : c <= 67 ? "rain" : c <= 77 ? "snow" : c <= 82 ? "showers" : c <= 86 ? "snow" : "thunder";
+const fmtTemp = c => S.wx.unit === "f" ? Math.round(c*9/5 + 32) + " °F" : S.wx.unit === "k" ? Math.round(c + 273.15) + " K" : Math.round(c) + " °C";
+const fmtWind = v => { const u = S.wx.wind; return u === "mph" ? Math.round(v*.621371) + " mph" : u === "ms" ? (v/3.6).toFixed(1) + " m/s" : u === "kn" ? Math.round(v*.539957) + " kn" : Math.round(v) + " km/h"; };
+let wxData = null, wxErr = "", wxTimer = 0, wxBusy = false;
+function renderWx(){
+  const box = $("wx"), L = t();
+  box.textContent = "";
+  if (!S.wx.on){ box.classList.remove("show"); return; }
+  box.classList.add("show");
+  if (!wxData){ box.append(el("div","wd", wxErr ? L[wxErr] : L.wxLoading)); return; }
+  const k = wxKind(wxData.code);
+  const ic = el("div","wi", k === "clear" && wxData.day === 0 ? "🌙" : WXI[k]);
+  const info = el("div"), d = el("div","wd");
+  d.append(el("b","", (wxData.name ? wxData.name + " · " : "") + L.wxc[k]), document.createElement("br"), document.createTextNode("💨 " + fmtWind(wxData.wind)));
+  info.append(el("div","wt", fmtTemp(wxData.temp)), d);
+  box.append(ic, info);
+}
+function buildWxUI(){
+  const mk = (id, opts, key) => {
+    const seg = $(id); seg.innerHTML = "";
+    opts.forEach(([v, lab]) => {
+      const b = el("button","", lab); b.type = "button"; b.classList.toggle("on", S.wx[key] === v);
+      b.onclick = () => { S.wx[key] = v; save(); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderWx(); };
+      seg.appendChild(b);
+    });
+  };
+  mk("segTemp", [["c","°C"],["f","°F"],["k","K"]], "unit");
+  mk("segWind", [["kmh","km/h"],["mph","mph"],["ms","m/s"],["kn","kn"]], "wind");
+  $("cbWx").checked = !!S.wx.on; renderWx();
+}
+const getPos = () => new Promise((res, rej) => {
+  if (!navigator.geolocation) return rej(new Error("nogeo"));
+  navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, {timeout:12000, maximumAge:1800000});
+});
+async function loadWx(){
+  clearInterval(wxTimer);
+  if (!S.wx.on){ renderWx(); return; }
+  if (wxBusy) return;
+  wxBusy = true; if (!wxData){ wxErr = ""; renderWx(); }
+  try {
+    const c = await getPos();
+    const lat = c.latitude.toFixed(2), lon = c.longitude.toFixed(2);
+    const [w, g] = await Promise.all([
+      jget(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=auto`),
+      jget(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${wl()}`).catch(() => null)
+    ]);
+    const cu = w && w.current; if (!cu) throw 0;
+    wxData = {temp:cu.temperature_2m, code:cu.weather_code, wind:cu.wind_speed_10m, day:cu.is_day, name: g ? (g.city || g.locality || "") : ""};
+    wxErr = "";
+  } catch(e){ wxErr = e && e.code === 1 ? "wxDenied" : "wxErr"; if (e && e.code === 1) wxData = null; }
+  wxBusy = false; renderWx();
+  if (S.wx.on) wxTimer = setInterval(loadWx, 15*60*1000);
+}
+$("cbWx").onchange = e => { S.wx.on = e.target.checked; save(); if (S.wx.on){ wxData = null; loadWx(); } else { clearInterval(wxTimer); renderWx(); } };
+
+/* ====== Zurück aus einer anderen Suchmaschine: Startseite sauber zurücksetzen ====== */
+function resetHomeSilently(){
+  if (showingResults) return;
+  q.value = ""; sf.classList.remove("has-text"); hideSugg(); sItems = [];
+  compact = false; document.body.classList.remove("compact");
+}
+addEventListener("pagehide", resetHomeSilently);
+addEventListener("pageshow", e => { if (e.persisted){ resetHomeSilently(); if (!isTouch) q.focus(); } });
+
+buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx(); loadConfig(); loadWx();
 if (CFG.discord) $("btnDiscord").href = CFG.discord;
 setTimeout(() => document.body.classList.remove("intro"), 2400);
 const _params = new URLSearchParams(location.search);
