@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jy+lOT+Iu/trP1F831HSBJZCjx6G65XmkNCBvC77Xw8='; style-src https://fonts.bunny.net 'sha256-YAGNcPfFBlQTP8VAR8bbJH1XxzNmaWlByDRnnr/8/rk='; font-src https://fonts.bunny.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4d587a">
 <meta name="referrer" content="no-referrer">
@@ -275,6 +276,22 @@ body.compact #wx,body.showres #wx,body.editing #wx{opacity:0;visibility:hidden;p
 .mixrow input[type=color]{width:42px;height:34px;flex:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:none;padding:2px;cursor:pointer}
 .mixrow input[type=range]{flex:1;width:auto;min-width:0}
 
+/* ===== Sicherheit / Festtage ===== */
+.mt8{margin-top:8px}.btn.mt20{margin-top:20px}.pre{white-space:pre-line}
+.pwm{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pwm[hidden]{display:none}
+.pwbox{width:min(400px,100%);border-radius:26px;padding:22px}
+.pwbox h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.pwbox input[type=password]{width:100%;margin-top:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px;outline:0;font-size:15px}
+.pwbox input[type=password]:focus{border-color:rgba(255,255,255,.65)}
+.pwbox input[hidden]{display:none}
+.pwerr{min-height:18px;margin-top:10px;font-size:13px;color:#ffb4ac}
+.pwbox button:disabled{opacity:.55;cursor:progress}
+#hfx{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;transition:opacity .6s}
+#hfx.on{display:block}
+body.showres #hfx{opacity:.3}
+body.editing #hfx{opacity:.35}
+
 /* ===== Animationen ===== */
 @keyframes rise{from{translate:0 26px;opacity:0;filter:blur(10px)}}
 @keyframes dropIn{from{translate:0 -18px;opacity:0}}
@@ -336,6 +353,7 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
 <div id="wall"><div id="media"></div></div>
 <div id="grain"></div>
 <canvas id="fx"></canvas>
+<canvas id="hfx" aria-hidden="true"></canvas>
 <div id="dim"></div>
 <div id="veil"></div>
 <div id="prog"></div>
@@ -418,7 +436,7 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
   <button class="btn" id="btnTest" type="button" data-i="testBtn"></button>
   <p class="hint" id="testOut"></p>
   <button class="btn" id="btnDiag" type="button" data-i="diagBtn"></button>
-  <p class="hint" id="diagOut" style="white-space:pre-line"></p>
+  <p class="hint pre" id="diagOut"></p>
 
   <div class="sec-t" data-i="community"></div>
   <a class="btn discord" id="btnDiscord" href="https://discord.gg/pXv4VuUakk" target="_blank" rel="noopener noreferrer" data-i="discord"></a>
@@ -439,7 +457,9 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
 
   <div class="sec-t" data-i="fx"></div>
   <div class="seg" id="segFx"></div>
-  <div class="row" style="margin-top:8px"><span data-i="amount"></span><input type="range" id="rgAmount" min="5" max="100"></div>
+  <div class="row mt8"><span data-i="amount"></span><input type="range" id="rgAmount" min="5" max="100"></div>
+  <div class="row"><span data-i="holToggle"></span><label class="sw"><input type="checkbox" id="cbHol"><i></i></label></div>
+  <p class="hint" id="holNow"></p>
 
   <div class="sec-t" data-i="look"></div>
   <div class="row"><span data-i="dim"></span><input type="range" id="rgDim" min="0" max="80"></div>
@@ -461,8 +481,19 @@ body.sheet #cedit{translate:-50% 0;opacity:1;visibility:visible}
   <button class="btn" id="btnCopyCfg" type="button" data-i="copyCfg"></button>
   <p class="hint" data-i="copyHint"></p>
 
-  <button class="btn warn" id="btnReset" style="margin-top:20px"></button>
+  <button class="btn warn mt20" id="btnReset"></button>
 </aside>
+
+<div id="pwmodal" class="pwm" hidden>
+  <form id="pwform" class="glass dark pwbox" role="dialog" aria-modal="true" aria-labelledby="pwTitle" autocomplete="off">
+    <h3 id="pwTitle"></h3>
+    <p class="hint" id="pwDesc"></p>
+    <input type="password" id="pw1" maxlength="256" spellcheck="false" autocapitalize="off">
+    <input type="password" id="pw2" maxlength="256" spellcheck="false" autocapitalize="off" hidden>
+    <p class="pwerr" id="pwErr" role="alert"></p>
+    <div class="cbtns"><button class="btn" id="pwCancel" type="button"></button><button class="btn pri" id="pwOk" type="submit"></button></div>
+  </form>
+</div>
 
 <script>
 (() => {
@@ -499,8 +530,15 @@ const T = {
       wxHint:"Shows the weather at your location in the bottom left. Your browser asks for permission first. Rounded coordinates are sent to Open-Meteo (weather) and BigDataCloud (place name) – nothing is stored on a server.",
       wxLoading:"Loading weather …",wxDenied:"Location not allowed – enable it in your browser.",wxErr:"Weather unavailable right now.",
       wxc:{clear:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",drizzle:"Drizzle",rain:"Rain",snow:"Snow",showers:"Showers",thunder:"Thunderstorm"},
-      backup:"Backup",backupBtn:"Save backup (.json)",restoreBtn:"Restore backup …",backupHint:"Saves your settings, search history and your own wallpaper as a .json file – load it on a new device to get everything back.",backupOk:"Backup saved.",restoreOk:"Backup restored – reloading …",restoreBad:"This file is not a valid backup.",
-      account:"Account",loginBtn:"Sign in with Google",loginHint:"Syncing your search list across all signed-in devices is still in development – sign-in is not active yet.",loginSoon:"Coming soon – still in development."},
+      backup:"Backup",backupBtn:"Save encrypted backup (.json)",restoreBtn:"Restore backup …",backupHint:"Saves settings, search history and your own wallpaper as a password-protected .json file (AES-256). There is no password recovery – keep it safe.",backupOk:"Backup saved.",restoreOk:"Backup restored – reloading …",restoreBad:"This file is not a valid backup.",
+      account:"Account",loginBtn:"Sign in with Google",loginHint:"Syncing your search list across all signed-in devices is still in development – sign-in is not active yet.",loginSoon:"Coming soon – still in development.",
+      holToggle:"Holiday decorations",holActive:"Active now: {h}",holNone:"Nothing active right now – Christmas, New Year's Eve and Easter appear automatically.",
+      hol:{christmas:"Christmas",newyear:"New Year's Eve",easter:"Easter"},cancel:"Cancel",
+      pwSaveTitle:"Protect your backup",pwSaveDesc:"Choose a password (at least 8 characters). Without it the backup cannot be opened – there is no recovery.",
+      pwOpenTitle:"Open encrypted backup",pwOpenDesc:"Enter the password you chose when saving this backup.",
+      pwShort:"At least 8 characters, please.",pwMismatch:"The passwords do not match.",pwEmpty:"Please enter the password.",pwWorking:"Working …",
+      pwSaveBtn:"Encrypt & save",pwOpenBtn:"Decrypt & restore",pw1Ph:"Password",pw2Ph:"Repeat password",
+      restoreWrong:"Wrong password or damaged file – nothing was changed.",restoreOld:"Unencrypted backups are no longer accepted – please create a new encrypted one.",noCrypto:"Encryption is not available in this browser (a secure https:// context is required)."},
   de:{settings:"Einstellungen",general:"Allgemein",name:"Dein Name",lang:"Sprache",greet:"Begrüßung",h12:"12-Stunden-Format",sec:"Sekunden",
       clockfont:"Uhr-Schriftart",
       info:"FireBrave bleibt trackerfrei, ohne Werbung und ohne Gebühr – einfach nur frei surfen.",
@@ -531,8 +569,15 @@ const T = {
       wxHint:"Zeigt unten links das Wetter an deinem Standort. Der Browser fragt zuerst nach Erlaubnis. Gerundete Koordinaten gehen an Open-Meteo (Wetter) und BigDataCloud (Ortsname) – auf keinem Server wird etwas gespeichert.",
       wxLoading:"Wetter lädt …",wxDenied:"Standort nicht erlaubt – bitte im Browser freigeben.",wxErr:"Wetter gerade nicht verfügbar.",
       wxc:{clear:"Klar",partly:"Teils bewölkt",cloud:"Bewölkt",fog:"Nebel",drizzle:"Nieselregen",rain:"Regen",snow:"Schnee",showers:"Schauer",thunder:"Gewitter"},
-      backup:"Sicherung",backupBtn:"Sicherung speichern (.json)",restoreBtn:"Sicherung laden …",backupHint:"Speichert Einstellungen, Suchverlauf und dein eigenes Hintergrundbild als .json-Datei – lade sie auf einem neuen Gerät, um alles zurückzubekommen.",backupOk:"Sicherung gespeichert.",restoreOk:"Sicherung geladen – lädt neu …",restoreBad:"Das ist keine gültige Sicherung.",
-      account:"Konto",loginBtn:"Mit Google anmelden",loginHint:"Die Synchronisierung deiner Suchliste auf allen angemeldeten Geräten ist noch in Entwicklung – die Anmeldung ist noch nicht aktiv.",loginSoon:"Bald verfügbar – noch in Entwicklung."},
+      backup:"Sicherung",backupBtn:"Verschlüsselte Sicherung speichern (.json)",restoreBtn:"Sicherung laden …",backupHint:"Speichert Einstellungen, Suchverlauf und dein eigenes Hintergrundbild als passwortgeschützte .json-Datei (AES-256). Es gibt keine Passwort-Wiederherstellung – bewahre es sicher auf.",backupOk:"Sicherung gespeichert.",restoreOk:"Sicherung geladen – lädt neu …",restoreBad:"Das ist keine gültige Sicherung.",
+      account:"Konto",loginBtn:"Mit Google anmelden",loginHint:"Die Synchronisierung deiner Suchliste auf allen angemeldeten Geräten ist noch in Entwicklung – die Anmeldung ist noch nicht aktiv.",loginSoon:"Bald verfügbar – noch in Entwicklung.",
+      holToggle:"Feiertagsdekoration",holActive:"Gerade aktiv: {h}",holNone:"Gerade nichts aktiv – Weihnachten, Silvester und Ostern erscheinen automatisch.",
+      hol:{christmas:"Weihnachten",newyear:"Silvester",easter:"Ostern"},cancel:"Abbrechen",
+      pwSaveTitle:"Sicherung schützen",pwSaveDesc:"Wähle ein Passwort (mindestens 8 Zeichen). Ohne es lässt sich die Sicherung nicht öffnen – es gibt keine Wiederherstellung.",
+      pwOpenTitle:"Verschlüsselte Sicherung öffnen",pwOpenDesc:"Gib das Passwort ein, das du beim Speichern gewählt hast.",
+      pwShort:"Bitte mindestens 8 Zeichen.",pwMismatch:"Die Passwörter stimmen nicht überein.",pwEmpty:"Bitte Passwort eingeben.",pwWorking:"Arbeite …",
+      pwSaveBtn:"Verschlüsseln & speichern",pwOpenBtn:"Entschlüsseln & laden",pw1Ph:"Passwort",pw2Ph:"Passwort wiederholen",
+      restoreWrong:"Falsches Passwort oder beschädigte Datei – es wurde nichts geändert.",restoreOld:"Unverschlüsselte Sicherungen werden nicht mehr akzeptiert – bitte eine neue verschlüsselte Sicherung erstellen.",noCrypto:"Verschlüsselung ist in diesem Browser nicht verfügbar (sicherer https://-Kontext nötig)."},
   es:{settings:"Ajustes",general:"General",name:"Tu nombre",lang:"Idioma",greet:"Saludo",h12:"Formato de 12 horas",sec:"Segundos",clockfont:"Fuente del reloj",
       info:"FireBrave se mantiene sin rastreadores, sin publicidad y gratis: simplemente navega libremente.",
       about:"Acerca de FireBrave",community:"Comunidad",discord:"Unirse a Discord",discordHint:"Opiniones, ideas y novedades de FireBrave: ¡únete a nuestro Discord!",
@@ -633,22 +678,34 @@ const T = {
 const LANGS = [["de","Deutsch"],["en","English"],["es","Español"],["fr","Français"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["pl","Polski"],["tr","Türkçe"],["ru","Русский"]];
 
 const WALLS = [
-  {id:"dusk",     n:"Dusk",     css:"radial-gradient(120% 90% at 50% 15%,#d6d7de 0%,#a9adc1 34%,#6c7794 70%,#4b5679 100%)"},
+  {id:"dusk",     n:"Dusk", light:true, css:"radial-gradient(120% 90% at 50% 15%,#d6d7de 0%,#a9adc1 34%,#6c7794 70%,#4b5679 100%)"},
   {id:"aurora",   n:"Aurora",   aurora:true, css:"linear-gradient(135deg,#5b8cff,#b06bff 55%,#2ee6c4)"},
   {id:"midnight", n:"Midnight", css:"radial-gradient(120% 100% at 50% 0%,#1f2a52 0%,#0f1530 55%,#05070f 100%)"},
   {id:"sunset",   n:"Sunset",   css:"linear-gradient(180deg,#3b2a6b 0%,#c0508a 45%,#ff9a6b 80%,#ffd29a 100%)"},
   {id:"ocean",    n:"Ocean",    css:"linear-gradient(160deg,#0f3d5e 0%,#1a7a8c 50%,#7fd6c2 100%)"},
   {id:"forest",   n:"Forest",   css:"radial-gradient(110% 100% at 30% 10%,#4f8a64 0%,#254d3a 55%,#0e231a 100%)"},
-  {id:"rose",     n:"Rosé",     css:"radial-gradient(110% 100% at 70% 10%,#ffd9e2 0%,#e79ab4 45%,#8b5a86 100%)"},
+  {id:"rose",     n:"Rosé", light:true, css:"radial-gradient(110% 100% at 70% 10%,#ffd9e2 0%,#e79ab4 45%,#8b5a86 100%)"},
   {id:"graphite", n:"Graphite", css:"radial-gradient(120% 100% at 50% 0%,#4a4d57 0%,#23252c 60%,#0c0d10 100%)"},
   {id:"titanium", n:"Titanium", css:"linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,.12) 48%,rgba(255,255,255,0) 70%,rgba(255,255,255,.16) 100%),linear-gradient(160deg,#9b9ea4 0%,#70737a 45%,#4a4d53 100%)"},
   {id:"lunar",    n:"Lunar Vibes", css:"radial-gradient(circle 1.6vmin at 71.5% 24.5%,rgba(120,126,165,.4),transparent),radial-gradient(circle 2.2vmin at 77% 28.5%,rgba(120,126,165,.3),transparent),radial-gradient(circle 9vmin at 74% 26%,#fdfdff 0,#e6e9f8 58%,rgba(205,211,243,.55) 78%,transparent 100%),radial-gradient(circle 30vmin at 74% 26%,rgba(150,162,235,.38),transparent),radial-gradient(120% 100% at 30% 100%,#2c3664 0%,#141a39 50%,#070a1a 100%)"},
-  {id:"sand",     n:"Wavy Sand", css:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ecd3a0'/%3E%3Cstop offset='1' stop-color='%23c79a5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270 V800 H0Z' fill='%23e3c185' opacity='.75'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380 V800 H0Z' fill='%23d9b273' opacity='.8'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490 V800 H0Z' fill='%23cfa263' opacity='.85'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600 V800 H0Z' fill='%23c39455' opacity='.9'/%3E%3Cpath d='M0 690 C200 640 440 750 680 700 S1040 660 1200 710 V800 H0Z' fill='%23b88a4d'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270' fill='none' stroke='%23fff3d6' stroke-opacity='.55' stroke-width='3'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380' fill='none' stroke='%23fff3d6' stroke-opacity='.45' stroke-width='3'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490' fill='none' stroke='%23fff3d6' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600' fill='none' stroke='%23fff3d6' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E") center/cover no-repeat`},
+  {id:"sand",     n:"Wavy Sand", light:true, css:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ecd3a0'/%3E%3Cstop offset='1' stop-color='%23c79a5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270 V800 H0Z' fill='%23e3c185' opacity='.75'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380 V800 H0Z' fill='%23d9b273' opacity='.8'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490 V800 H0Z' fill='%23cfa263' opacity='.85'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600 V800 H0Z' fill='%23c39455' opacity='.9'/%3E%3Cpath d='M0 690 C200 640 440 750 680 700 S1040 660 1200 710 V800 H0Z' fill='%23b88a4d'/%3E%3Cpath d='M0 250 C200 190 380 320 600 260 S1000 190 1200 270' fill='none' stroke='%23fff3d6' stroke-opacity='.55' stroke-width='3'/%3E%3Cpath d='M0 360 C220 290 420 430 640 370 S1020 310 1200 380' fill='none' stroke='%23fff3d6' stroke-opacity='.45' stroke-width='3'/%3E%3Cpath d='M0 470 C180 410 400 540 620 480 S1040 430 1200 490' fill='none' stroke='%23fff3d6' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M0 580 C240 520 420 650 660 590 S1040 540 1200 600' fill='none' stroke='%23fff3d6' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E") center/cover no-repeat`},
   {id:"mix",      n:"Mix", css:""}
 ];
 const hex6 = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#888888";
 const mixCss = () => `linear-gradient(${(+S.mix.ang || 0)}deg,${hex6(S.mix.a)},${hex6(S.mix.b)},${hex6(S.mix.c)})`;
 const wallCss = w => w.id === "mix" ? mixCss() : w.css;
+let baseLum = .25, hLight = false;
+const lumHex = c => { const n = parseInt(hex6(c).slice(1), 16); return (.2126*(n>>16&255) + .7152*(n>>8&255) + .0722*(n&255))/255; };
+const refreshTone = () => { hLight = baseLum > .55 && S.dim < 40; };
+async function sampleLum(blob){
+  try {
+    const bmp = await createImageBitmap(blob), c = document.createElement("canvas"); c.width = c.height = 12;
+    const x = c.getContext("2d"); x.drawImage(bmp, 0, 0, 12, 12); if (bmp.close) bmp.close();
+    const d = x.getImageData(0, 0, 12, 12).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (.2126*d[i] + .7152*d[i+1] + .0722*d[i+2]) / 255;
+    return sum / 144;
+  } catch(e){ return .25; }
+}
 const FX = ["none","snow","rain","stars","fireflies"];
 
 /* 6 Uhr-Schriftarten (cs = Größenfaktor für breite Schriften, opsz = Fraunces-Optik) */
@@ -673,7 +730,7 @@ const catLabel = id => ({ general:t().catAll, images:t().catImg, news:t().catNew
 
 const DEF = {name:"",lang:"de",engine:"ddg",h12:false,sec:false,greet:true,wall:"dusk",url:"",fx:"snow",amount:45,dim:0,blur:0,instance:"",sugg:true,know:true,ddg:true,font:"fraunces",
   clock:{sz:100,w:700,wd:100,ls:0},
-  hist:true, mix:{a:"#4d587a",b:"#b06bff",c:"#2ee6c4",ang:135}, wx:{on:false,unit:"c",wind:"kmh"}};
+  hist:true, holiday:true, mix:{a:"#4d587a",b:"#b06bff",c:"#2ee6c4",ang:135}, wx:{on:false,unit:"c",wind:"kmh"}};
 const CLOCK_DEF = DEF.clock;
 let S = {...DEF};
 let hadSaved = false, CFG = {};
@@ -693,12 +750,22 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
    Liegt index.html mit config.json im selben GitHub-Pages-Repo, reicht "config.json".
    Alternativ eine volle URL, z. B. https://raw.githubusercontent.com/DEIN-NAME/DEIN-REPO/main/config.json */
 const CONFIG_URL = "config.json";
+/* URL-Härtung: nur absolute http(s)-URLs gelten als gültig. javascript:, data:, vbscript:, blob:, file: … -> "" */
+const safeUrl = u => {
+  try {
+    const x = new URL(String(u == null ? "" : u).trim());
+    return (x.protocol === "https:" || x.protocol === "http:") && x.hostname ? x.href : "";
+  } catch(e){ return ""; }
+};
 const normInst = v => {
   v = String(v || "").trim();
   if (!v) return "";
-  if (!/^(https?:\/\/|\/)/i.test(v)) v = "https://" + v;
+  if (/^(javascript|data|vbscript|file|blob|about|chrome|view-source):/i.test(v)) return "";
+  if (!/^https?:\/\//i.test(v)) { if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return ""; v = "https://" + v; }
+  v = safeUrl(v); if (!v) return "";
   return v.replace(/\/+$/,"").replace(/\/search$/i,"");
 };
+const setDiscord = v => { const u = safeUrl(v); if (u) $("btnDiscord").href = u; };
 /* Eigener Eintrag in den Einstellungen hat Vorrang, sonst der Server aus config.json */
 const inst = () => normInst(S.instance || CFG.searchServer);
 async function loadConfig(){
@@ -710,7 +777,7 @@ async function loadConfig(){
     const hadServer = !!inst();
     CFG = j;
     try { localStorage.setItem("startpage_cfg", JSON.stringify(j)); } catch(e){}
-    if (j.discord) $("btnDiscord").href = j.discord;
+    setDiscord(j.discord);
     if (!hadSaved && j.defaults && typeof j.defaults === "object"){
       Object.assign(S, j.defaults); fixS();
       buildUI(); tick(); applyWall(); applyLook(); applyFx(); applyClock();
@@ -722,7 +789,7 @@ const $ = id => document.getElementById(id);
 const TT = {};
 const t = () => TT[S.lang] || (TT[S.lang] = (() => {
   const o = T[S.lang] || {};
-  return {...T.en, ...o, fxn:{...T.en.fxn, ...(o.fxn || {})}, wxc:{...T.en.wxc, ...(o.wxc || {})}};
+  return {...T.en, ...o, fxn:{...T.en.fxn, ...(o.fxn || {})}, wxc:{...T.en.wxc, ...(o.wxc || {})}, hol:{...T.en.hol, ...(o.hol || {})}};
 })());
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 /* Suchmaschinen: Enter schickt die Suche direkt dorthin – läuft immer, lokal, ohne Server */
@@ -844,25 +911,26 @@ async function applyWall(fade){
   if (S.wall === "custom"){
     try {
       const rec = await idb.get("wall");
-      if (rec && rec.blob){ objUrl = URL.createObjectURL(rec.blob); showMedia(objUrl, (rec.type||"").startsWith("video")); }
+      if (rec && rec.blob){ objUrl = URL.createObjectURL(rec.blob); showMedia(objUrl, (rec.type||"").startsWith("video")); baseLum = (rec.type||"").startsWith("image") ? await sampleLum(rec.blob) : .25; }
       else { S.wall = "dusk"; save(); return applyWall(); }
     } catch(e){ S.wall = "dusk"; return applyWall(); }
-  } else if (S.wall === "url" && S.url){
-    showMedia(S.url, isVideo(S.url));
+  } else if (S.wall === "url" && safeUrl(S.url)){
+    showMedia(safeUrl(S.url), isVideo(S.url)); baseLum = .25;
   } else {
     const w = WALLS.find(x => x.id === S.wall) || WALLS[0];
     if (w.aurora) wall.classList.add("aurora"); else wall.style.background = wallCss(w);
+    baseLum = w.id === "mix" ? (lumHex(S.mix.a) + lumHex(S.mix.b) + lumHex(S.mix.c)) / 3 : (w.light ? .8 : .25);
   }
   wall.style.filter = S.blur ? `blur(${S.blur}px)` : "";
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
-  $("mixRow").classList.toggle("show", S.wall === "mix");
+  $("mixRow").classList.toggle("show", S.wall === "mix"); refreshTone();
   if (fade && wall.animate && !REDUCE) wall.animate([{opacity:0},{opacity:1}], {duration:700, easing:"ease-out"});
   if (slow) setSlow(true);
 }
 function applyLook(){
   $("dim").style.opacity = S.dim / 100;
   $("wall").style.filter = S.blur ? `blur(${S.blur}px)` : "";
-  $("wall").classList.toggle("blurred", !!S.blur);
+  $("wall").classList.toggle("blurred", !!S.blur); refreshTone();
 }
 
 const cv = $("fx"), cx = cv.getContext("2d");
@@ -1026,7 +1094,7 @@ sf.addEventListener("submit", e => {
   e.preventDefault();
   const v = q.value.trim(); if (!v) return;
   const looksLikeUrl = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(v);
-  if (looksLikeUrl){ location.href = /^https?:\/\//i.test(v) ? v : "https://" + v; return; }
+  if (looksLikeUrl){ const u = safeUrl(/^https?:\/\//i.test(v) ? v : "https://" + v); if (u) location.href = u; return; }
   addHist(v);
   const eu = engineUrl(v); if (eu){ location.href = eu; return; }
   run(v);
@@ -1127,7 +1195,7 @@ async function run(qs, push = true){
       const siteUrl = await wikiDirectUrl(p.title);
       if (my !== token || !siteUrl) return;
       const sc = siteLinkCard(p.title, siteUrl);
-      wikiSlot.appendChild(sc); reveal(sc,1);
+      if (sc){ wikiSlot.appendChild(sc); reveal(sc,1); }
     }).catch(()=>{});
     if (S.ddg) ddg(qs).then(d => {
       if (my !== token || !d) return;
@@ -1191,6 +1259,7 @@ async function wikiDirectUrl(query){
 }
 
 function siteLinkCard(title, url){
+  url = safeUrl(url); if (!url) return null;
   let host = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
   let domain = host;
   try { domain = new URL(url).hostname; } catch(e){}
@@ -1214,11 +1283,13 @@ function siteLinkCard(title, url){
 
 function knowCard(p){
   const c = el("article","card glass know");
-  if (p.thumbnail){ const im = el("img"); im.src = p.thumbnail.source; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; c.appendChild(im); }
+  const tu = p.thumbnail && safeUrl(p.thumbnail.source);
+  if (tu){ const im = el("img"); im.src = tu; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; c.appendChild(im); }
   const b = el("div");
   b.append(el("h3","",p.title), el("p","",p.extract));
-  const a = el("a","",t().wiki + " ↗"); a.href = p.fullurl; a.target = "_blank"; a.rel = "noopener noreferrer";
-  b.appendChild(a); c.appendChild(b);
+  const fu = safeUrl(p.fullurl);
+  if (fu){ const a = el("a","",t().wiki + " ↗"); a.href = fu; a.target = "_blank"; a.rel = "noopener noreferrer"; b.appendChild(a); }
+  c.appendChild(b);
   return c;
 }
 
@@ -1239,9 +1310,10 @@ async function ddg(qs){
 }
 function ddgCard(d){
   const c = el("article","card glass know");
-  if (d.Image && (d.Image.URL || d.Image.Source)){
-    const src = d.Image.URL || d.Image.Source;
-    const im = el("img"); im.src = src.startsWith("//") ? "https:" + src : src;
+  const rawImg = d.Image && String(d.Image.URL || d.Image.Source || "");
+  const imgSrc = rawImg ? safeUrl(rawImg.startsWith("//") ? "https:" + rawImg : rawImg.startsWith("/") ? "https://duckduckgo.com" + rawImg : rawImg) : "";
+  if (imgSrc){
+    const im = el("img"); im.src = imgSrc;
     im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
     c.appendChild(im);
   }
@@ -1250,9 +1322,10 @@ function ddgCard(d){
   if (d.Answer) b.append(el("p","", d.Answer));
   else if (d.Definition) b.append(el("p","", d.Definition));
   else if (d.AbstractText) b.append(el("p","", d.AbstractText));
-  if (d.AbstractURL){
+  const absUrl = safeUrl(d.AbstractURL);
+  if (absUrl){
     const a = el("a","", (d.AbstractSource || "DuckDuckGo") + " ↗");
-    a.href = d.AbstractURL; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.href = absUrl; a.target = "_blank"; a.rel = "noopener noreferrer";
     b.appendChild(a);
   }
   c.appendChild(b);
@@ -1508,8 +1581,7 @@ async function loadMore(st){
 function webCard(r, cat){
   let host = "", path = "";
   try {
-    const u = new URL(r.url);
-    if (!/^https?:$/.test(u.protocol)) return null;
+    const u = new URL(safeUrl(r.url));
     host = u.hostname.replace(/^www\./, "");
     path = decodeURIComponent(u.pathname).replace(/\/$/, "");
   } catch(e){ return null; }
@@ -1527,11 +1599,11 @@ function webCard(r, cat){
   const a = el("a","t", r.title || host);
   a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
 
-  const showThumb = (cat === "images" || cat === "videos") && r.thumbnail;
+  const showThumb = (cat === "images" || cat === "videos") && safeUrl(r.thumbnail);
   if (showThumb){
     const im = el("img","thumb");
     im.loading = "lazy"; im.referrerPolicy = "no-referrer";
-    im.src = r.thumbnail;
+    im.src = safeUrl(r.thumbnail);
     const content = el("div","rcontent");
     content.append(u, a);
     if (r.content) content.appendChild(el("p","", r.content));
@@ -1583,7 +1655,7 @@ function setPanel(open){
 /* Zahnrad wirkt exakt wie das X: zweiter Klick schließt das Panel sauber */
 $("gear").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setPanel(!panelOpen); $("gear").blur(); });
 $("close").addEventListener("click", () => setPanel(false));
-document.addEventListener("pointerdown", e => { if (panelOpen && !panel.contains(e.target) && !$("gear").contains(e.target)) setPanel(false); });
+document.addEventListener("pointerdown", e => { if (panelOpen && !panel.contains(e.target) && !$("gear").contains(e.target) && !$("pwmodal").contains(e.target)) setPanel(false); });
 
 function buildUI(){
   const L = t();
@@ -1627,14 +1699,14 @@ function buildUI(){
     seg.appendChild(b);
   });
   document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b.dataset.id === S.wall));
-  buildFonts(); applyFont(); applyClock(); buildWxUI();
+  buildFonts(); applyFont(); applyClock(); buildWxUI(); updateHolLabel();
 }
 
 $("inName").value = S.name;
 $("inName").oninput = e => { S.name = e.target.value.trim(); save(); tick(); };
 $("selEngine").onchange = e => { S.engine = e.target.value; save(); applyPlaceholder(); };
 $("selLang").onchange = e => { S.lang = e.target.value; save(); buildUI(); tick(); if (showingResults && cur) run(cur.q, false); };
-[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"],["cbDdg","ddg"],["cbHist","hist"]].forEach(([id,k]) => {
+[["cbGreet","greet"],["cbH12","h12"],["cbSec","sec"],["cbSugg","sugg"],["cbKnow","know"],["cbDdg","ddg"],["cbHist","hist"],["cbHol","holiday"]].forEach(([id,k]) => {
   $(id).checked = !!S[k]; $(id).onchange = e => { S[k] = e.target.checked; save(); tick(); if (k === "sugg" && !S.sugg) hideSugg(); };
 });
 $("inInst").value = S.instance;
@@ -1683,8 +1755,8 @@ $("file").onchange = async e => {
 $("inUrl").value = S.wall === "url" ? S.url : "";
 $("inUrl").addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
-  const u = e.target.value.trim(); if (!u) return;
-  S.wall = "url"; S.url = u; save(); applyWall(true);
+  const u = safeUrl(e.target.value); if (!u) return;
+  e.target.value = u; S.wall = "url"; S.url = u; save(); applyWall(true);
 });
 $("btnReset").onclick = async () => {
   try { localStorage.removeItem("startpage"); localStorage.removeItem("startpage_hist"); await idb.del("wall"); } catch(e){}
@@ -1693,7 +1765,7 @@ $("btnReset").onclick = async () => {
 
 /* Aktuelles Aussehen als "defaults" für config.json kopieren (bleibt dann überall gleich) */
 $("btnCopyCfg").onclick = async () => {
-  const keys = ["lang","h12","sec","greet","wall","fx","amount","dim","blur","sugg","know","ddg","font","clock","mix","hist"];
+  const keys = ["lang","h12","sec","greet","wall","fx","amount","dim","blur","sugg","know","ddg","font","clock","mix","hist","holiday"];
   const d = {}; keys.forEach(k => { d[k] = S[k]; });
   if (S.wall === "url") d.url = S.url; else if (S.wall === "custom") d.wall = "dusk";
   const text = JSON.stringify(d, null, 2);
@@ -1773,6 +1845,7 @@ $("btnEditClock").onclick = () => { enterEdit(false); setSheet(true); };
 /* ====== Mix-Hintergrund: eigene Farben kombinieren ====== */
 function applyMix(){
   $("wall").style.background = mixCss();
+  baseLum = (lumHex(S.mix.a) + lumHex(S.mix.b) + lumHex(S.mix.c)) / 3; refreshTone();
   const sw = document.querySelector('.wsw[data-id="mix"]'); if (sw) sw.style.background = mixCss();
 }
 [["mixA","a"],["mixB","b"],["mixC","c"]].forEach(([id,k]) => {
@@ -1809,62 +1882,159 @@ $("btnHistClear").onclick = () => {
   setTimeout(() => { b.textContent = t().histClear; }, 2000);
 };
 
-/* ====== Sicherung (.json) ====== */
-const toDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+/* ====== Passwort-Dialog (eigenes Modal, maskierte Eingabe) ====== */
+const pwm = $("pwmodal"), pwf = $("pwform"), pw1 = $("pw1"), pw2 = $("pw2");
+function askPassword(mode, work){
+  return new Promise((resolve, reject) => {
+    const L = t(), save = mode === "save", prev = document.activeElement;
+    let busy = false;
+    $("pwTitle").textContent = save ? L.pwSaveTitle : L.pwOpenTitle;
+    $("pwDesc").textContent = save ? L.pwSaveDesc : L.pwOpenDesc;
+    $("pwOk").textContent = save ? L.pwSaveBtn : L.pwOpenBtn; $("pwCancel").textContent = L.cancel;
+    pw1.placeholder = L.pw1Ph; pw2.placeholder = L.pw2Ph; pw2.hidden = !save;
+    pw1.autocomplete = save ? "new-password" : "current-password";
+    pw1.value = pw2.value = ""; $("pwErr").textContent = "";
+    pwm.hidden = false; pw1.focus();
+    const lock = on => { busy = on; [pw1, pw2, $("pwOk"), $("pwCancel")].forEach(x => { x.disabled = on; }); if (on) $("pwOk").textContent = L.pwWorking; };
+    const close = () => {
+      pwm.hidden = true; pw1.value = pw2.value = ""; pwf.onsubmit = pwm.onkeydown = pwm.onmousedown = $("pwCancel").onclick = null;
+      lock(false); try { prev && prev.focus && prev.focus(); } catch(e){}
+    };
+    const cancel = () => { if (busy) return; close(); resolve(null); };
+    $("pwCancel").onclick = cancel;
+    pwm.onmousedown = e => { if (e.target === pwm) cancel(); };
+    pwm.onkeydown = e => {
+      if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cancel(); }
+      else if (e.key === "Tab"){
+        const f = [pw1, pw2, $("pwCancel"), $("pwOk")].filter(x => !x.hidden && !x.disabled); if (!f.length){ e.preventDefault(); return; }
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
+      }
+    };
+    pwf.onsubmit = async e => {
+      e.preventDefault(); if (busy) return;
+      const p = pw1.value, er = $("pwErr");
+      if (!p){ er.textContent = L.pwEmpty; return; }
+      if (save){ if (p.length < 8){ er.textContent = L.pwShort; return; } if (p !== pw2.value){ er.textContent = L.pwMismatch; return; } }
+      er.textContent = ""; lock(true);
+      try { await work(p); close(); resolve("ok"); } catch(err){ close(); reject(err); }
+    };
+  });
+}
+
+/* ====== Verschlüsselte Sicherung: PBKDF2-SHA256 (600 000 Iterationen) -> AES-256-GCM ====== */
+const CRY_ITER = 600000, te = new TextEncoder();
+const hasCrypto = () => !!(window.crypto && crypto.subtle && crypto.getRandomValues);
+const b64e = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = str => { const bin = atob(str), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey("raw", te.encode(pw.normalize("NFKC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt, iterations:iter}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+/* Der Kopf wird als "additional data" mitauthentifiziert: wer Iterationszahl & Co. ändert, macht die Datei unlesbar. */
+async function encryptBackup(obj, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const head = {app:"revanced-fox", enc:2, kdf:"PBKDF2-SHA256", iter:CRY_ITER, cipher:"AES-256-GCM"};
+  const key = await deriveKey(pw, salt, CRY_ITER);
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:te.encode(JSON.stringify(head))}, key, te.encode(JSON.stringify(obj)));
+  return JSON.stringify({...head, salt:b64e(salt), iv:b64e(iv), data:b64e(new Uint8Array(ct))});
+}
+function backupHeader(j){
+  if (!j || typeof j !== "object" || Array.isArray(j) || j.app !== "revanced-fox") throw "bad";
+  if (j.enc === undefined && "settings" in j) throw "old";
+  if (j.enc !== 2 || j.kdf !== "PBKDF2-SHA256" || j.cipher !== "AES-256-GCM") throw "bad";
+  if (!Number.isInteger(j.iter) || j.iter < 200000 || j.iter > 5000000) throw "bad";
+  if (typeof j.salt !== "string" || typeof j.iv !== "string" || typeof j.data !== "string") throw "bad";
+  let salt, iv, data;
+  try { salt = b64d(j.salt); iv = b64d(j.iv); data = b64d(j.data); } catch(e){ throw "bad"; }
+  if (salt.length !== 16 || iv.length !== 12 || data.length < 17) throw "bad";
+  return {salt, iv, data, head:{app:j.app, enc:2, kdf:j.kdf, iter:j.iter, cipher:j.cipher}};
+}
+async function decryptBackup(h, pw){
+  try {
+    const key = await deriveKey(pw, h.salt, h.head.iter);
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:h.iv, additionalData:te.encode(JSON.stringify(h.head))}, key, h.data);
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch(e){ throw "wrong"; }
+}
+async function collectBackup(){
+  const data = {app:"revanced-fox", version:3, created:new Date().toISOString(), settings:S, history:HIST};
+  if (S.wall === "custom"){
+    const rec = await idb.get("wall");
+    if (rec && rec.blob) data.wallpaper = {type: rec.type || rec.blob.type, b64: b64e(new Uint8Array(await rec.blob.arrayBuffer()))};
+  }
+  return data;
+}
+/* Alles prüfen, bevor irgendetwas geschrieben wird */
+function cleanBackup(j){
+  if (!j || typeof j !== "object" || j.app !== "revanced-fox" || !j.settings || typeof j.settings !== "object") throw "bad";
+  const s = j.settings, n = {...DEF};
+  const str = v => typeof v === "string" && v.length < 400, bool = v => typeof v === "boolean";
+  const rng = (a,b) => v => Number.isFinite(v) && v >= a && v <= b;
+  const pick = (k, ok) => { if (k in s && ok(s[k])) n[k] = s[k]; };
+  pick("name", v => str(v) && v.length <= 24); pick("lang", v => LANGS.some(l => l[0] === v));
+  pick("engine", v => v === "own" || !!ENGINES[v]);
+  ["h12","sec","greet","sugg","know","ddg","hist","holiday"].forEach(k => pick(k, bool));
+  pick("wall", v => v === "custom" || v === "url" || WALLS.some(w => w.id === v));
+  pick("url", v => str(v) && (v === "" || !!safeUrl(v)));
+  pick("fx", v => FX.includes(v)); pick("amount", rng(5,100)); pick("dim", rng(0,80)); pick("blur", rng(0,24));
+  pick("instance", str); n.instance = normInst(n.instance);
+  pick("font", v => FONTS.some(x => x.id === v));
+  const c = s.clock || {}; n.clock = {...CLOCK_DEF};
+  [["sz",50,150],["w",300,900],["wd",60,180],["ls",-8,14]].forEach(([k,a,b]) => { if (rng(a,b)(c[k])) n.clock[k] = c[k]; });
+  const m = s.mix || {}; n.mix = {...DEF.mix};
+  ["a","b","c"].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(m[k])) n.mix[k] = m[k]; }); if (rng(0,360)(m.ang)) n.mix.ang = m.ang;
+  const w = s.wx || {}; n.wx = {...DEF.wx};
+  if (bool(w.on)) n.wx.on = w.on; if (["c","f","k"].includes(w.unit)) n.wx.unit = w.unit; if (["kmh","mph","ms","kn"].includes(w.wind)) n.wx.wind = w.wind;
+  let wp = null;
+  if (n.wall === "custom"){
+    const x = j.wallpaper;
+    if (x && typeof x.b64 === "string" && typeof x.type === "string" && /^(image|video)\/[a-z0-9.+-]{1,40}$/i.test(x.type)) wp = {type:x.type, b64:x.b64};
+    else n.wall = "dusk";
+  }
+  return {n, wp, hist: Array.isArray(j.history) ? cleanHist(j.history) : null};
+}
+async function commitBackup(c){
+  if (c.wp){ const blob = new Blob([b64d(c.wp.b64)], {type:c.wp.type}); await idb.set("wall", {blob, type:c.wp.type}); }
+  if (c.hist){ HIST = c.hist; saveHist(); }
+  S = c.n; save();
+}
 function note(id, msg, key){
   const o = $(id); o.textContent = msg; clearTimeout(o._t);
-  o._t = setTimeout(() => { o.textContent = t()[key] || ""; }, 3500);
+  o._t = setTimeout(() => { o.textContent = t()[key] || ""; }, 4500);
 }
 $("btnBackup").onclick = async () => {
+  if (!hasCrypto()){ note("backupOut", t().noCrypto, "backupHint"); return; }
   try {
-    const data = {app:"revanced-fox", version:2, created:new Date().toISOString(), settings:S, history:HIST};
-    if (S.wall === "custom"){
-      const rec = await idb.get("wall");
-      if (rec && rec.blob) data.wallpaper = {type: rec.type || rec.blob.type, data: await toDataUrl(rec.blob)};
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
-    a.download = "revanced-fox-backup-" + new Date().toISOString().slice(0,10) + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    note("backupOut", t().backupOk, "backupHint");
+    const res = await askPassword("save", async pw => {
+      const file = await encryptBackup(await collectBackup(), pw);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([file], {type:"application/json"}));
+      a.download = "revanced-fox-backup-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    if (res) note("backupOut", t().backupOk, "backupHint");
   } catch(e){ note("backupOut", t().restoreBad, "backupHint"); }
 };
 $("btnRestore").onclick = () => $("fileRestore").click();
+const backupErr = c => ({nocrypto:"noCrypto", old:"restoreOld", wrong:"restoreWrong"}[c] || "restoreBad");
 $("fileRestore").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
-    if (f.size > 120e6) throw 0;
-    const j = JSON.parse(await f.text());
-    if (!j || j.app !== "revanced-fox" || !j.settings || typeof j.settings !== "object") throw 0;
-    const s = j.settings, n = {...DEF};
-    const str = v => typeof v === "string" && v.length < 400, bool = v => typeof v === "boolean";
-    const rng = (a,b) => v => Number.isFinite(v) && v >= a && v <= b;
-    const pick = (k, ok) => { if (k in s && ok(s[k])) n[k] = s[k]; };
-    pick("name", v => str(v) && v.length <= 24); pick("lang", v => LANGS.some(l => l[0] === v));
-    pick("engine", v => v === "own" || !!ENGINES[v]);
-    ["h12","sec","greet","sugg","know","ddg","hist"].forEach(k => pick(k, bool));
-    pick("wall", v => v === "custom" || v === "url" || WALLS.some(w => w.id === v));
-    pick("url", v => str(v) && (v === "" || /^https?:\/\//i.test(v)));
-    pick("fx", v => FX.includes(v)); pick("amount", rng(5,100)); pick("dim", rng(0,80)); pick("blur", rng(0,24));
-    pick("instance", str); pick("font", v => FONTS.some(x => x.id === v));
-    const c = s.clock || {}; n.clock = {...CLOCK_DEF};
-    [["sz",50,150],["w",300,900],["wd",60,180],["ls",-8,14]].forEach(([k,a,b]) => { if (rng(a,b)(c[k])) n.clock[k] = c[k]; });
-    const m = s.mix || {}; n.mix = {...DEF.mix};
-    ["a","b","c"].forEach(k => { if (/^#[0-9a-f]{6}$/i.test(m[k])) n.mix[k] = m[k]; }); if (rng(0,360)(m.ang)) n.mix.ang = m.ang;
-    const w = s.wx || {}; n.wx = {...DEF.wx};
-    if (bool(w.on)) n.wx.on = w.on; if (["c","f","k"].includes(w.unit)) n.wx.unit = w.unit; if (["kmh","mph","ms","kn"].includes(w.wind)) n.wx.wind = w.wind;
-    if (n.wall === "custom"){
-      const wp = j.wallpaper;
-      if (wp && typeof wp.data === "string" && /^data:(image|video)\//.test(wp.data)){
-        const blob = await (await fetch(wp.data)).blob(); await idb.set("wall", {blob, type: wp.type || blob.type});
-      } else n.wall = "dusk";
-    }
-    if (Array.isArray(j.history)){ HIST = cleanHist(j.history); saveHist(); }
-    S = n; save();
+    if (!hasCrypto()) throw "nocrypto";
+    if (f.size > 250e6) throw "bad";
+    let j; try { j = JSON.parse(await f.text()); } catch(_){ throw "bad"; }
+    const h = backupHeader(j);                       /* ungültiger Aufbau -> sofort Abbruch, kein Passwort-Dialog */
+    const res = await askPassword("restore", async pw => {
+      const plain = await decryptBackup(h, pw);      /* falsches Passwort / manipulierte Daten -> sofort Abbruch */
+      await commitBackup(cleanBackup(plain));        /* erst nach vollständiger Prüfung wird geschrieben */
+    });
+    if (!res) return;
     note("backupOut", t().restoreOk, "backupHint");
     setTimeout(() => { location.href = location.pathname; }, 800);
-  } catch(err){ note("backupOut", t().restoreBad, "backupHint"); }
+  } catch(err){ note("backupOut", t()[backupErr(err)], "backupHint"); }
 };
 
 /* ====== Anmeldung (Beta) – noch in Entwicklung, bewusst ohne Funktion ====== */
@@ -1927,6 +2097,270 @@ async function loadWx(){
 }
 $("cbWx").onchange = e => { S.wx.on = e.target.checked; save(); if (S.wx.on){ wxData = null; loadWx(); } else { clearInterval(wxTimer); renderWx(); } };
 
+/* ====== Festtags-System ======
+   Zentrale Konfiguration: Zeiträume (inkl. Jahreswechsel) und Animations-Typ.
+   - from/to: Monat + Tag, beide Tage inklusive; "to" vor "from" = Zeitraum läuft über den Jahreswechsel
+   - easter: Offsets in Tagen relativ zum Ostersonntag (-7 = Palmsonntag, 1 = Ostermontag)
+   Reihenfolge = Priorität bei Überschneidungen. */
+const HOLIDAYS = Object.freeze([
+  {id:"christmas", fx:"santa",     from:{m:12, d:20}, to:{m:12, d:26}},
+  {id:"newyear",   fx:"fireworks", from:{m:12, d:30}, to:{m:1,  d:1}},
+  {id:"easter",    fx:"easter",    easter:{from:-7, to:1}}
+]);
+/* Gregorianischer Ostersonntag (Meeus/Jones/Butcher) */
+function easterSunday(y){
+  const a = y % 19, b = Math.floor(y/100), c = y % 100, d = Math.floor(b/4), e = b % 4, f = Math.floor((b+8)/25),
+        g = Math.floor((b-f+1)/3), h = (19*a + b - d - g + 15) % 30, i = Math.floor(c/4), k = c % 4,
+        l = (32 + 2*e + 2*i - h - k) % 7, m = Math.floor((a + 11*h + 22*l)/451), x = h + l - 7*m + 114;
+  return new Date(y, Math.floor(x/31) - 1, (x % 31) + 1);
+}
+function holWindow(h, y){
+  if (h.easter){ const e = easterSunday(y); return [new Date(y, e.getMonth(), e.getDate() + h.easter.from), new Date(y, e.getMonth(), e.getDate() + h.easter.to, 23, 59, 59, 999)]; }
+  const ey = h.to.m < h.from.m ? y + 1 : y;
+  return [new Date(y, h.from.m - 1, h.from.d), new Date(ey, h.to.m - 1, h.to.d, 23, 59, 59, 999)];
+}
+function holidayFor(now){
+  const y = now.getFullYear();
+  for (const h of HOLIDAYS) for (const yy of [y - 1, y]){ const [a, b] = holWindow(h, yy); if (now >= a && now <= b) return h; }
+  return null;
+}
+/* ?holiday=christmas|newyear|easter zeigt die Dekoration zur Vorschau (nur wenn der Schalter an ist) */
+const forcedHol = (() => { try { const v = new URLSearchParams(location.search).get("holiday"); return HOLIDAYS.find(h => h.id === v) || null; } catch(e){ return null; } })();
+
+const hcv = $("hfx"), hcx = hcv.getContext("2d");
+let hol = null, holT = 0, hEng = null, hRaf = 0, hLast = 0, hSkip = 0, hAvg = 16.7, hQ = 1, hW = 0, hH = 0, hDpr = 1, hRz = 0;
+const hr = (a, b) => a + Math.random()*(b - a);
+function hSize(){
+  hDpr = Math.min(devicePixelRatio || 1, 1.5); hW = innerWidth; hH = innerHeight;
+  hcv.width = Math.round(hW*hDpr); hcv.height = Math.round(hH*hDpr); hcx.setTransform(hDpr, 0, 0, hDpr, 0, 0);
+}
+const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.ceil(w*hDpr); c.height = Math.ceil(h*hDpr); const x = c.getContext("2d"); x.scale(hDpr, hDpr); return [c, x]; };
+
+/* --- Weihnachtsmann: Sprites werden einmal vorgerendert, pro Frame nur drawImage --- */
+function drawReindeer(c, x, y, ph, red){
+  c.lineCap = "round"; c.lineJoin = "round";
+  c.strokeStyle = "#5d3a22"; c.lineWidth = 4.5;
+  [[-17,0],[-8,Math.PI],[10,Math.PI*.5],[19,Math.PI*1.5]].forEach(([ox, off]) => {
+    const sw = Math.sin(ph + off)*10, lift = Math.max(0, Math.cos(ph + off))*5;
+    c.beginPath(); c.moveTo(x + ox, y + 7); c.lineTo(x + ox + sw*.5, y + 19); c.lineTo(x + ox + sw, y + 30 - lift); c.stroke();
+  });
+  c.fillStyle = "#8b5a3a"; c.beginPath(); c.ellipse(x, y, 26, 12.5, 0, 0, 6.283); c.fill();
+  c.fillStyle = "#c9a27a"; c.beginPath(); c.ellipse(x + 2, y + 6, 20, 5, 0, 0, 6.283); c.fill();
+  c.fillStyle = "#8b5a3a"; c.beginPath(); c.moveTo(x + 14, y - 8); c.lineTo(x + 29, y - 27); c.lineTo(x + 39, y - 20); c.lineTo(x + 25, y + 3); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(x + 39, y - 25, 10, 6.2, .45, 0, 6.283); c.fill();
+  c.beginPath(); c.ellipse(x + 31, y - 31, 2.8, 5.5, -.5, 0, 6.283); c.fill();
+  c.strokeStyle = "#e4d3ac"; c.lineWidth = 2.2;
+  c.beginPath(); c.moveTo(x + 35, y - 30); c.lineTo(x + 31, y - 46); c.moveTo(x + 33, y - 38); c.lineTo(x + 39, y - 44); c.moveTo(x + 31, y - 46); c.lineTo(x + 36, y - 52); c.stroke();
+  c.save(); if (red){ c.shadowColor = "#ff3030"; c.shadowBlur = 10; }
+  c.fillStyle = red ? "#ff2d2d" : "#2b1a10"; c.beginPath(); c.arc(x + 48.5, y - 22, 3.3, 0, 6.283); c.fill(); c.restore();
+  c.fillStyle = "#1d120b"; c.beginPath(); c.arc(x + 41, y - 27, 1.4, 0, 6.283); c.fill();
+  c.fillStyle = "#f4efe6"; c.beginPath(); c.arc(x - 27, y - 5, 3.5, 0, 6.283); c.fill();
+}
+function drawSleigh(c){
+  c.lineCap = "round"; c.lineJoin = "round";
+  c.strokeStyle = "#e0b441"; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(8, 102); c.lineTo(118, 102); c.quadraticCurveTo(142, 102, 142, 82); c.stroke();
+  c.beginPath(); c.moveTo(34, 102); c.lineTo(34, 84); c.moveTo(102, 102); c.lineTo(102, 84); c.stroke();
+  c.fillStyle = "#a8482f"; c.beginPath(); c.arc(26, 60, 17, 0, 6.283); c.fill();
+  c.fillStyle = "#e0b441"; c.fillRect(21, 41, 10, 6);
+  c.fillStyle = "#c2272d"; c.beginPath(); c.moveTo(16, 60); c.lineTo(122, 60); c.quadraticCurveTo(136, 60, 140, 44); c.lineTo(140, 72);
+  c.quadraticCurveTo(134, 88, 106, 88); c.lineTo(34, 88); c.quadraticCurveTo(16, 88, 16, 70); c.closePath(); c.fill();
+  c.strokeStyle = "#e0b441"; c.lineWidth = 3; c.beginPath(); c.moveTo(16, 66); c.lineTo(136, 66); c.stroke();
+  c.fillStyle = "#d3262b"; c.beginPath(); c.ellipse(78, 56, 15, 16, 0, 0, 6.283); c.fill();
+  c.fillStyle = "#f1c9a2"; c.beginPath(); c.arc(80, 34, 8.5, 0, 6.283); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.moveTo(72, 36); c.quadraticCurveTo(80, 58, 90, 36); c.quadraticCurveTo(81, 40, 72, 36); c.fill();
+  c.fillStyle = "#d3262b"; c.beginPath(); c.moveTo(71, 30); c.quadraticCurveTo(80, 6, 94, 24); c.lineTo(89, 29); c.quadraticCurveTo(80, 24, 71, 30); c.closePath(); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(95, 24, 4.2, 0, 6.283); c.fill(); c.fillRect(70, 28, 19, 4.5);
+  c.fillStyle = "#1d120b"; c.beginPath(); c.arc(83.5, 33, 1.2, 0, 6.283); c.fill();
+  c.strokeStyle = "#c9a02e"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(90, 50); c.lineTo(146, 66); c.stroke();
+}
+function makeSanta(){
+  const BW = 340, BH = 130, sp = [];
+  let sc = 1, sw = 0, sh = 0, frames = [], st = null, wait = 1200, emit = 0;
+  function build(){
+    sc = Math.max(.55, Math.min(1.3, Math.min(hW/1100, hH/620))); sw = BW*sc; sh = BH*sc; frames = [];
+    for (let f = 0; f < 4; f++){
+      const [c, x] = mkCanvas(sw, sh); x.scale(sc, sc);
+      x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = 6; x.shadowOffsetY = 2;
+      x.strokeStyle = "#e0b441"; x.lineWidth = 1.8; x.beginPath(); x.moveTo(142, 66); x.lineTo(190, 74); x.lineTo(262, 72); x.stroke();
+      const ph = f/4*Math.PI*2; drawReindeer(x, 196, 76, ph + Math.PI*.4, false); drawReindeer(x, 272, 72, ph, true); drawSleigh(x);
+      frames.push(c);
+    }
+  }
+  build();
+  return {
+    resize: build,
+    frame(k, ts){
+      const dt = k*16.7;
+      if (!st){ wait -= dt; if (wait <= 0){ const dir = Math.random() < .5 ? 1 : -1; st = {dir, x: dir > 0 ? -sw : hW, y0: hH*hr(.07, .27), t:0, v:(hW + sw)/hr(9000, 11500)}; } }
+      let y = 0, yd = 0;
+      if (st){
+        st.t += dt; st.x += st.dir*st.v*dt; y = st.y0 + Math.sin(st.t/700)*hH*.02; yd = Math.cos(st.t/700)*hH*.02/700;
+        emit -= dt;
+        if (emit <= 0 && sp.length < 70*hQ){ emit = 28; sp.push({x: st.dir > 0 ? st.x + 14*sc : st.x + sw - 14*sc, y: y + sh*.72 + hr(-8, 8)*sc, vx:-st.dir*hr(.02, .08), vy:hr(.01, .06), l:1, d:hr(.0008, .0016), r:hr(1, 2.6)}); }
+      }
+      if (sp.length){
+        hcx.globalCompositeOperation = hLight ? "source-over" : "lighter"; hcx.fillStyle = hLight ? "#d98a00" : "#ffe27a";
+        for (let i = sp.length - 1; i >= 0; i--){
+          const p = sp[i]; p.x += p.vx*dt; p.y += p.vy*dt; p.l -= p.d*dt;
+          if (p.l <= 0){ sp[i] = sp[sp.length - 1]; sp.pop(); continue; }
+          hcx.globalAlpha = p.l; hcx.beginPath(); hcx.arc(p.x, p.y, p.r*(.5 + .5*p.l), 0, 6.283); hcx.fill();
+        }
+        hcx.globalAlpha = 1; hcx.globalCompositeOperation = "source-over";
+      }
+      if (st){
+        hcx.save(); hcx.translate(st.x + sw/2, y + sh/2); hcx.scale(st.dir, 1); hcx.rotate(Math.atan2(yd, st.v));
+        hcx.drawImage(frames[Math.floor(ts/85) % 4], -sw/2, -sh/2, sw, sh); hcx.restore();
+        if (st.dir > 0 ? st.x > hW : st.x + sw < 0){ st = null; wait = hr(6000, 14000); }
+      }
+    }
+  };
+}
+
+/* --- Silvester-Feuerwerk: Glühpunkt-Sprites pro Farbton, additive Mischung auf dunklem / normale auf hellem Hintergrund --- */
+function makeFireworks(){
+  const HUES = 12, rk = [], pt = [];
+  let spr = [], sprLight = null, timer = 300;
+  function build(){
+    spr = []; sprLight = hLight;
+    for (let i = 0; i < HUES; i++){
+      const h = i*30, [c, x] = mkCanvas(32, 32), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+      if (hLight){ g.addColorStop(0, `hsla(${h},95%,40%,1)`); g.addColorStop(.35, `hsla(${h},95%,46%,.75)`); g.addColorStop(1, `hsla(${h},95%,46%,0)`); }
+      else { g.addColorStop(0, `hsla(${h},100%,92%,1)`); g.addColorStop(.3, `hsla(${h},100%,65%,.8)`); g.addColorStop(1, `hsla(${h},100%,55%,0)`); }
+      x.fillStyle = g; x.fillRect(0, 0, 32, 32); spr.push(c);
+    }
+  }
+  function burst(x, y, base){
+    if (pt.length > 520*hQ) return;
+    const kind = Math.random(), n = Math.round((kind < .25 ? 110 : 80)*hQ), two = Math.random() < .4, v0 = hr(2.4, 4.2)*Math.max(.7, hH/900);
+    for (let i = 0; i < n; i++){
+      const a = Math.random()*6.283, s = kind < .5 ? v0 : v0*Math.sqrt(Math.random());
+      pt.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, l:1, d:hr(.008, .016)*(kind < .25 ? .6 : 1), g:kind < .25 ? .045 : .06,
+               i:(base + (two && i % 2 ? 5 : 0) + (Math.random() < .15 ? 1 : 0)) % HUES, z:hr(.6, 1)});
+    }
+  }
+  build();
+  return {
+    resize(){},
+    frame(k){
+      if (sprLight !== hLight) build();
+      timer -= k*16.7;
+      if (timer <= 0 && rk.length < 3){ timer = hr(350, 1100); const i = Math.floor(Math.random()*HUES);
+        rk.push({x:hr(.1, .9)*hW, y:hH + 10, vx:hr(-.4, .4), vy:-hr(9, 12)*Math.max(.7, hH/900), ty:hH*hr(.15, .5), i}); }
+      for (let r = rk.length - 1; r >= 0; r--){
+        const o = rk[r]; o.x += o.vx*k; o.y += o.vy*k;
+        if (pt.length < 600) pt.push({x:o.x, y:o.y, vx:0, vy:.25, l:.6, d:.05, g:0, i:o.i, z:.35});
+        if (o.y <= o.ty){ burst(o.x, o.y, o.i); rk[r] = rk[rk.length - 1]; rk.pop(); }
+      }
+      const drag = Math.pow(.972, k);
+      hcx.globalCompositeOperation = hLight ? "source-over" : "lighter";
+      for (let i = pt.length - 1; i >= 0; i--){
+        const p = pt[i]; p.vx *= drag; p.vy = p.vy*drag + p.g*k; p.x += p.vx*k; p.y += p.vy*k; p.l -= p.d*k;
+        if (p.l <= 0){ pt[i] = pt[pt.length - 1]; pt.pop(); continue; }
+        const s = (9 + 13*p.z)*(.5 + .5*p.l); hcx.globalAlpha = Math.min(1, p.l*1.3);
+        hcx.drawImage(spr[p.i], p.x - s/2, p.y - s/2, s, s);
+      }
+      hcx.globalAlpha = 1; hcx.globalCompositeOperation = "source-over";
+    }
+  };
+}
+
+/* --- Ostern: schwebende Ostereier + hoppelnder Osterhase --- */
+const EGGS = [["#ffd6e0","#ff8fb1","zig"],["#d8f0ff","#5aa9f5","dots"],["#fff3b0","#f2a900","band"],["#d9f7d6","#4fc46f","zig"],["#e6d9ff","#9066f2","dots"],["#ffe0c7","#ff8a4c","band"]];
+function drawEgg(c, w, h, [base, acc, pat]){
+  c.save(); c.translate(w/2, h/2);
+  const rx = w*.38, ry = h*.46, path = () => { c.beginPath(); c.moveTo(0, -ry); c.bezierCurveTo(rx*1.15, -ry*.9, rx*1.1, ry*.95, 0, ry); c.bezierCurveTo(-rx*1.1, ry*.95, -rx*1.15, -ry*.9, 0, -ry); c.closePath(); };
+  c.shadowColor = "rgba(0,0,0,.25)"; c.shadowBlur = 5; c.shadowOffsetY = 2; path(); c.fillStyle = base; c.fill();
+  c.shadowColor = "transparent"; c.save(); path(); c.clip();
+  c.fillStyle = acc; c.strokeStyle = acc; c.lineWidth = w*.06; c.lineJoin = "round";
+  if (pat === "band"){ c.fillRect(-rx*1.3, -ry*.12, rx*2.6, ry*.26); c.fillRect(-rx*1.3, ry*.34, rx*2.6, ry*.08); c.fillRect(-rx*1.3, -ry*.34, rx*2.6, ry*.06); }
+  else if (pat === "zig"){ [-.22, .2].forEach(o => { c.beginPath(); for (let i = -6; i <= 6; i++) c.lineTo(i*rx*.18, ry*o + (i % 2 ? -1 : 1)*ry*.07); c.stroke(); }); }
+  else { for (let i = 0; i < 9; i++){ c.beginPath(); c.arc(((i*37) % 7 - 3)*rx*.26, ((i*53) % 9 - 4)*ry*.2, w*.05, 0, 6.283); c.fill(); } }
+  c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.ellipse(-rx*.35, -ry*.38, rx*.16, ry*.26, .4, 0, 6.283); c.fill();
+  c.restore(); path(); c.strokeStyle = "rgba(0,0,0,.14)"; c.lineWidth = 1.2; c.stroke(); c.restore();
+}
+function drawBunny(c, leap){
+  c.lineJoin = "round"; c.lineCap = "round"; c.shadowColor = "rgba(0,0,0,.25)"; c.shadowBlur = 5; c.shadowOffsetY = 2;
+  c.fillStyle = "#fbf7f2"; c.strokeStyle = "#a99bb5"; c.lineWidth = 2.4;
+  const sh = f => { c.beginPath(); f(); c.fill(); c.stroke(); }, el2 = (x, y, rx, ry, r) => sh(() => c.ellipse(x, y, rx, ry, r, 0, 6.283));
+  const pink = (x, y, rx, ry, r) => { c.save(); c.shadowColor = "transparent"; c.fillStyle = "#f6b7c8"; c.beginPath(); c.ellipse(x, y, rx, ry, r, 0, 6.283); c.fill(); c.restore(); };
+  if (!leap){
+    el2(86, 24, 6.5, 23, .12); el2(72, 22, 6.5, 24, -.15); pink(86, 26, 3, 16, .12); pink(72, 24, 3, 16, -.15);
+    el2(62, 84, 34, 26, -.1); el2(46, 94, 20, 18, 0); el2(88, 106, 13, 6, 0); el2(26, 88, 9, 9, 0);
+    el2(98, 58, 19, 17, 0); pink(116, 62, 3, 2.4, 0);
+    c.save(); c.shadowColor = "transparent"; c.fillStyle = "#2a2230"; c.beginPath(); c.arc(104, 53, 2.4, 0, 6.283); c.fill(); c.restore();
+  } else {
+    el2(96, 34, 5.5, 22, -1.0); el2(88, 38, 5.5, 22, -1.1); pink(96, 34, 2.6, 15, -1.0);
+    el2(66, 72, 40, 21, -.3); el2(26, 92, 22, 8, .35); el2(112, 90, 16, 5.5, -.45); el2(22, 70, 8, 8, 0);
+    el2(108, 52, 18, 16, 0); pink(125, 57, 3, 2.4, 0);
+    c.save(); c.shadowColor = "transparent"; c.fillStyle = "#2a2230"; c.beginPath(); c.arc(113, 47, 2.4, 0, 6.283); c.fill(); c.restore();
+  }
+}
+function makeEaster(){
+  const eggs = [];
+  let sprs = [], bun = [], bsc = 1, bw = 0, bh = 0, st = null, wait = 2500;
+  function build(){
+    sprs = EGGS.map(e => { const [c, x] = mkCanvas(56, 70); drawEgg(x, 56, 70, e); return c; });
+    bsc = Math.max(.6, Math.min(1.15, Math.min(hW/1200, hH/700))); bw = 150*bsc*.9; bh = 120*bsc*.9;
+    bun = [false, true].map(l => { const [c, x] = mkCanvas(bw, bh); x.scale(bsc*.9, bsc*.9); drawBunny(x, l); return c; });
+  }
+  build();
+  const n = Math.round(Math.min(26, Math.max(10, hW/55)));
+  for (let i = 0; i < n; i++) eggs.push({x:hr(0, hW), y:hr(-hH*.2, hH), vy:hr(.25, .7), ph:hr(0, 6.283), sp:hr(.0008, .002), sz:hr(24, 40)*Math.max(.8, bsc), r0:hr(-.3, .3), s:i % EGGS.length});
+  return {
+    resize: build,
+    frame(k, ts){
+      const dt = k*16.7, vis = Math.ceil(eggs.length*hQ);
+      for (let i = 0; i < vis; i++){
+        const e = eggs[i]; e.ph += e.sp*dt; e.y += e.vy*k; e.x += Math.sin(e.ph)*.35*k;
+        if (e.y > hH + 50){ e.y = -50; e.x = hr(0, hW); }
+        const w = e.sz, h = w*70/56;
+        hcx.save(); hcx.translate(e.x, e.y); hcx.rotate(e.r0 + Math.sin(e.ph)*.35); hcx.drawImage(sprs[e.s], -w/2, -h/2, w, h); hcx.restore();
+      }
+      if (!st){ wait -= dt; if (wait <= 0) st = {x:-bw, t:0, v:hW/hr(11000, 14000)}; }
+      if (st){
+        st.t += dt; st.x += st.v*dt;
+        const ph = (st.t/620) % 1, leap = ph < .6, y = hH - bh - 12 - (leap ? Math.sin(ph/.6*Math.PI)*42*bsc : 0);
+        hcx.drawImage(bun[leap ? 1 : 0], st.x, y, bw, bh);
+        if (st.x > hW){ st = null; wait = hr(16000, 26000); }
+      }
+    }
+  };
+}
+const HFX = {santa:makeSanta, fireworks:makeFireworks, easter:makeEaster};
+
+function hLoop(ts){
+  hRaf = requestAnimationFrame(hLoop);
+  const thr = document.body.classList.contains("showres");   /* hinter Suchergebnissen nur jedes 2. Bild */
+  if (thr){ hSkip ^= 1; if (hSkip) return; }
+  const dt = hLast ? Math.min(ts - hLast, 50) : 16.7; hLast = ts;
+  if (!thr){ hAvg += (dt - hAvg)*.05; if (hAvg > 26 && hQ > .4){ hQ = Math.max(.4, hQ - .15); hAvg = 17; } }   /* Qualitätsregler */
+  hcx.clearRect(0, 0, hW, hH); hcx.globalAlpha = 1; hcx.globalCompositeOperation = "source-over";
+  hEng.frame(dt/16.7, ts);
+}
+function holStart(h){
+  hol = h; hSize(); hQ = 1; hAvg = 16.7; hLast = 0; hSkip = 0; hEng = HFX[h.fx]();
+  hcv.classList.add("on"); cancelAnimationFrame(hRaf); hRaf = requestAnimationFrame(hLoop);
+}
+function holStop(){
+  cancelAnimationFrame(hRaf); hRaf = 0; hEng = null; hol = null; hcx.clearRect(0, 0, hW, hH); hcv.classList.remove("on");
+}
+function updateHolLabel(){
+  const L = t(), o = $("holNow"); if (!o) return;
+  o.textContent = !S.holiday ? "" : hol ? L.holActive.replace("{h}", L.hol[hol.id]) : L.holNone;
+}
+/* Prüft das Datum: beim Start, jeden Tag nach Mitternacht und wenn der Tab wieder sichtbar wird */
+function holidayTick(){
+  clearTimeout(holT);
+  const want = S.holiday && !REDUCE ? (forcedHol || holidayFor(new Date())) : null;
+  if ((want && want.id) !== (hol && hol.id)){ holStop(); if (want) holStart(want); }
+  updateHolLabel();
+  const n = new Date(); holT = setTimeout(holidayTick, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2) - n);
+}
+$("cbHol").addEventListener("change", holidayTick);
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ hLast = 0; hAvg = 16.7; holidayTick(); } });
+addEventListener("resize", () => { if (!hol) return; clearTimeout(hRz); hRz = setTimeout(() => { hSize(); if (hEng && hEng.resize) hEng.resize(); }, 150); });
+
 /* ====== Zurück aus einer anderen Suchmaschine: Startseite sauber zurücksetzen ====== */
 function resetHomeSilently(){
   if (showingResults) return;
@@ -1936,8 +2370,8 @@ function resetHomeSilently(){
 addEventListener("pagehide", resetHomeSilently);
 addEventListener("pageshow", e => { if (e.persisted){ resetHomeSilently(); if (!isTouch) q.focus(); } });
 
-buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx(); loadConfig(); loadWx();
-if (CFG.discord) $("btnDiscord").href = CFG.discord;
+buildUI(); tick(); fit(); applyWall(); applyLook(); applyFx(); loadConfig(); loadWx(); holidayTick();
+setDiscord(CFG.discord);
 setTimeout(() => document.body.classList.remove("intro"), 2400);
 const _params = new URLSearchParams(location.search);
 const initial = _params.get("q");
